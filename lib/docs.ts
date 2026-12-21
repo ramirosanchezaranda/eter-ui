@@ -120,6 +120,7 @@ const [input, setInput] = useState("");
       ],
       motion: [
         "The hole opens with the Soft spring; the button follows with Snappy.",
+        "While the model works, the live drop takes the grip's place: thinking while it waits, pulsing while it writes.",
         "Stretching the grip follows your finger with rubber-band resistance, then springs back (Elastic).",
         "The field grows with the text, up to a limit, then scrolls.",
       ],
