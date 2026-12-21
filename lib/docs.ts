@@ -64,15 +64,18 @@ export const docs: Doc[] = [
         "User and assistant roles.",
         "Streaming: words arrive one by one. Levels unlock when the answer is complete.",
         "Three levels: summary, steps, full answer. A message only offers the levels it has content for.",
+        "Versions: regenerated answers, one at a time, inside <Versions>.",
       ],
       motion: [
         "Enters with a spring pop and a short blur fade.",
-        "Streamed words fade in from a light blur.",
+        "Streamed words fade in from a light blur, and the drop waits at the end as the cursor.",
+        "When the answer ends, the drop flies into the notch and becomes the level button.",
+        "Versions slide sideways with elastic edges; the active dot stretches as you pull.",
         "Switching levels crossfades the text and springs the height (Soft).",
       ],
       gesture: {
-        name: "Pinch to summarize: pinch in for a shorter level, out for a longer one. On a trackpad, pinch works too.",
-        alternative: "The orange button in the notch cycles the levels. With the message focused: 1, 2, 3, or − and +.",
+        name: "Pinch to summarize: pinch in for a shorter level, out for a longer one. Swipe sideways between versions.",
+        alternative: "The orange button in the notch cycles the levels (1, 2, 3, − and + with the message focused). Arrows move between versions.",
       },
       accessibility: [
         "Level changes are announced in a polite live region.",

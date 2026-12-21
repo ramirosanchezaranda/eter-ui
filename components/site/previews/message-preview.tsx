@@ -3,6 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Conversation, Message } from "@/registry/eter/message/message";
+import { Versions } from "@/registry/eter/message/versions";
 
 const question = "How do I add a component from eter-ui?";
 const answer =
@@ -10,7 +11,32 @@ const answer =
 const steps = ["Set up Tailwind CSS v4 and shadcn", "Run npx shadcn add with the registry URL", "Edit the copied files as you like"];
 const summary = "Run the shadcn CLI with the component's URL; the code is yours.";
 
+const regenerated = [
+  "Copy the component with the shadcn CLI. It's yours to edit.",
+  "Run npx shadcn add with the component's registry URL. The files land in your project, so you can change anything.",
+  "Use the shadcn CLI: it copies the component and its dependencies into your project. From there, it's regular code you own.",
+];
+
 export function MessagePreview() {
+  return (
+    <div className="flex flex-col gap-8">
+      <StreamingDemo />
+      <div className="flex flex-col gap-3">
+        <p className="m-0 font-mono text-[11px] tracking-wider text-muted-foreground uppercase">Versions</p>
+        <Versions>
+          {regenerated.map((text) => (
+            <Message key={text} role="assistant">
+              {text}
+            </Message>
+          ))}
+        </Versions>
+        <p className="m-0 text-xs text-muted-foreground">Swipe the answer sideways, or use the arrows.</p>
+      </div>
+    </div>
+  );
+}
+
+function StreamingDemo() {
   const words = answer.split(" ");
   const [count, setCount] = useState(0);
   const [run, setRun] = useState(0);
