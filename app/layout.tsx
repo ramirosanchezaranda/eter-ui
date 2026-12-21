@@ -13,7 +13,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "eter-ui",
+  title: {
+    default: "eter-ui",
+    template: "%s · eter-ui",
+  },
   description: "Open-source React components for AI interfaces.",
 };
 

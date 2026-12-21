@@ -1,26 +1,225 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * eter-ui tokens.
+ * Standard shadcn variables, so any shadcn component picks up the look,
+ * plus --brand / --brand-foreground for the orange accent.
+ * Contrast checked (WCAG):
+ *   foreground on background ........ 16.0:1
+ *   muted-foreground on background ..  5.6:1
+ *   brand-foreground on brand .......  5.6:1  (white on brand fails: 3.4:1)
+ *   ring on background ..............  3.9:1  (non-text needs 3:1)
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 1rem;
+
+  --background: #ececf1;
+  --foreground: #111113;
+  --card: #ffffff;
+  --card-foreground: #111113;
+  --popover: #ffffff;
+  --popover-foreground: #111113;
+  --primary: #111113;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f7;
+  --secondary-foreground: #111113;
+  --muted: #f4f4f7;
+  --muted-foreground: #5c5c67;
+  --accent: #f4f4f7;
+  --accent-foreground: #111113;
+  --destructive: #d92d20;
+  --border: #dcdce3;
+  --input: #dcdce3;
+  --ring: #d93a10;
+
+  --brand: #ff4a1c;
+  --brand-foreground: #111113;
+
+  --chart-1: #ff4a1c;
+  --chart-2: #111113;
+  --chart-3: #5c5c67;
+  --chart-4: #a1a1ab;
+  --chart-5: #dcdce3;
+
+  --sidebar: #ececf1;
+  --sidebar-foreground: #111113;
+  --sidebar-primary: #111113;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #111113;
+  --sidebar-border: #dcdce3;
+  --sidebar-ring: #d93a10;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--brand);
+    color: var(--brand-foreground);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /*
+   * Notched surface: a card with its top-right corner cut out, where a
+   * button or an avatar sits. The cut is drawn on a background layer
+   * (::before) so focus rings and content are never clipped.
+   * Browsers without clip-path: shape() get a plain rounded card.
+   */
+  .notched {
+    --notch-r: 24px; /* corner radius */
+    --notch-n: 72px; /* size of the cut-out square */
+    position: relative;
+    isolation: isolate;
+  }
+  .notched::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--notch-bg, var(--card));
+    border-radius: var(--notch-r);
+  }
+  @supports (clip-path: shape(from 0 0, line to 100% 100%)) {
+    .notched::before {
+      border-radius: 0;
+      clip-path: shape(
+        from 0 var(--notch-r),
+        arc to var(--notch-r) 0 of var(--notch-r) cw,
+        hline to calc(100% - var(--notch-n) - var(--notch-r)),
+        arc to calc(100% - var(--notch-n)) var(--notch-r) of var(--notch-r) cw,
+        vline to calc(var(--notch-n) - var(--notch-r)),
+        arc to calc(100% - var(--notch-n) + var(--notch-r)) var(--notch-n) of var(--notch-r) ccw,
+        hline to calc(100% - var(--notch-r)),
+        arc to 100% calc(var(--notch-n) + var(--notch-r)) of var(--notch-r) cw,
+        vline to calc(100% - var(--notch-r)),
+        arc to calc(100% - var(--notch-r)) 100% of var(--notch-r) cw,
+        hline to var(--notch-r),
+        arc to 0 calc(100% - var(--notch-r)) of var(--notch-r) cw,
+        close
+      );
+    }
+  }
+
+  /* Long-form text inside docs pages. */
+  .doc {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .doc h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 6rem;
+  }
+  .doc h3 {
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .doc p {
+    margin-block: 0.875rem;
+  }
+  .doc ul,
+  .doc ol {
+    margin-block: 0.875rem;
+    padding-left: 1.25rem;
+  }
+  .doc ul {
+    list-style: disc;
+  }
+  .doc ol {
+    list-style: decimal;
+  }
+  .doc li + li {
+    margin-top: 0.375rem;
+  }
+  .doc a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .doc :not(pre) > code {
+    padding: 0.125rem 0.375rem;
+    border-radius: 6px;
+    background: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+  }
+  .doc table {
+    width: 100%;
+    margin-block: 1rem;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .doc th,
+  .doc td {
+    padding: 0.625rem 0.75rem 0.625rem 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .doc th {
+    font-weight: 600;
+  }
 }
