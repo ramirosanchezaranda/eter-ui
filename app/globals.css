@@ -36,6 +36,8 @@
 
   --brand: #ff4a1c;
   --brand-foreground: #111113;
+  /* eterCore blue. Light only: 2.3:1 on white, so never for text on light surfaces. */
+  --glow: #82aaff;
 
   --chart-1: #ff4a1c;
   --chart-2: #111113;
@@ -102,6 +104,7 @@
   --color-ring: var(--ring);
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-glow: var(--glow);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -188,6 +191,49 @@
         arc to 0 calc(100% - var(--notch-r)) of var(--notch-r) cw,
         close
       );
+    }
+  }
+
+  /*
+   * Silver shimmer: the halftone silver of eterCore's "eC" logo, with a light
+   * sweeping across it. Used by <SilverShimmer>. On light surfaces the metal is
+   * graphite (6:1 or more on white); data-tone="light" is for dark surfaces.
+   */
+  .silver-shimmer {
+    --silver-dot: rgb(17 17 19 / 0.28);
+    --silver-metal: linear-gradient(180deg, #2f3238 0%, #5c606a 48%, #3a3d44 100%);
+    --silver-light: rgb(255 255 255 / 0.85);
+    color: transparent;
+    background-image:
+      linear-gradient(100deg, transparent 40%, var(--silver-light) 50%, transparent 60%),
+      radial-gradient(circle, var(--silver-dot) 0.04em, transparent 0.06em),
+      var(--silver-metal);
+    background-size: 250% 100%, 0.16em 0.16em, 100% 100%;
+    background-position: 150% 0, 0 0, 0 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    animation: silver-sweep 2s linear infinite;
+  }
+  .silver-shimmer[data-tone="light"] {
+    --silver-dot: rgb(92 96 106 / 0.45);
+    --silver-metal: linear-gradient(180deg, #ffffff 0%, #b9bec8 45%, #f4f5f7 60%, #8d929c 100%);
+    --silver-light: rgb(255 255 255 / 1);
+  }
+  @keyframes silver-sweep {
+    to {
+      background-position: -50% 0, 0 0, 0 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .silver-shimmer {
+      animation: none;
+      background-position: -50% 0, 0 0, 0 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .silver-shimmer {
+      color: CanvasText;
+      background: none;
     }
   }
 
