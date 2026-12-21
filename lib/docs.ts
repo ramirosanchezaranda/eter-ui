@@ -88,30 +88,41 @@ export const docs: Doc[] = [
     description: "The input where people write to the model, with send and stop.",
     section: "Components",
     component: {
-      status: "planned",
-      usage: `<Composer
+      status: "in-progress",
+      usage: `const { status, sendMessage, stop } = useChat();
+const [input, setInput] = useState("");
+
+<Composer
   value={input}
   onValueChange={setInput}
-  onSubmit={sendMessage}
+  onSubmit={() => {
+    sendMessage({ text: input });
+    setInput("");
+  }}
   onStop={stop}
-  status={status} // from useChat
+  status={status}
 />`,
       states: [
-        "Empty, with text, submitting, streaming (send turns into stop), error.",
-        "Focus mode: a taller input for long prompts.",
+        "Empty: send is disabled and small.",
+        "With text: a hole opens and the send button springs into it.",
+        "Submitted and streaming: send turns into stop.",
+        "Error: a message under the field, and send works again to retry.",
+        "Focus mode: a taller field for long prompts.",
       ],
       motion: [
-        "The notch around the send button opens when there is text.",
-        "Send turns into stop with the Snappy spring.",
+        "The hole opens with the Soft spring; the button follows with Snappy.",
+        "Stretching the grip follows your finger with rubber-band resistance, then springs back (Elastic).",
+        "The field grows with the text, up to a limit, then scrolls.",
       ],
       gesture: {
-        name: "Stretch from the corner to enter focus mode.",
-        alternative: "An expand button, reachable with Tab.",
+        name: "Pull the grip down to enter focus mode, up to leave it.",
+        alternative: "The expand button next to the grip, and Escape to leave.",
       },
       accessibility: [
-        "Enter sends, Shift + Enter adds a new line.",
-        "The send button has a text label for screen readers.",
-        "Stop is a real button, not only an icon change.",
+        "Enter sends; Shift + Enter, or Enter while composing with an IME, adds a new line.",
+        "Send and stop are real buttons with text labels.",
+        "Errors are announced with role=\"alert\" and linked to the field.",
+        "The focus ring wraps the whole composer when the field has focus.",
       ],
     },
   },
