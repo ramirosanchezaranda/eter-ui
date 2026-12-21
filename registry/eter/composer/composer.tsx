@@ -12,6 +12,7 @@ import {
   type PointerEvent,
 } from "react";
 import { cn } from "@/lib/utils";
+import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { springs } from "@/registry/eter/springs/springs";
 
 /** The same values as `status` from the AI SDK's useChat. */
@@ -173,7 +174,12 @@ export function Composer({
             onPointerCancel={onGripUp}
             className="grid size-10 cursor-ns-resize touch-none place-items-center text-muted-foreground"
           >
-            <span className="h-1 w-5 rounded-full bg-border" />
+            {/* While the model works, the grip makes way for the live drop. */}
+            {busy ? (
+              <LiveDrop state={status === "submitted" ? "thinking" : "speaking"} className="size-7" />
+            ) : (
+              <span className="h-1 w-5 rounded-full bg-border" />
+            )}
           </div>
           <button
             type="button"
