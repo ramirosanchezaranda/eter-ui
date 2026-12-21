@@ -152,6 +152,8 @@
   .notched {
     --notch-r: 24px; /* corner radius */
     --notch-n: 72px; /* size of the cut-out square */
+    /* Shorter than this, the right edge's two corners overlap and the shape breaks. */
+    min-height: calc(var(--notch-n) + 2 * var(--notch-r));
     position: relative;
     isolation: isolate;
   }
