@@ -87,7 +87,7 @@ export default function Theming() {
 
       <h2 id="type">Type</h2>
       <p>
-        Geist for text and Geist Mono for code, labels and numbers, both loaded with{" "}
+        Inter Tight for text and Geist Mono for code, labels and numbers, both loaded with{" "}
         <code>next/font</code>.
       </p>
 
