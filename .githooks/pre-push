@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs on your machine before every `git push`. If any step fails, the push is cancelled.
+# Skip it once (not recommended): git push --no-verify
+set -e
+
+echo "pre-push: lint"
+npm run -s lint
+
+echo "pre-push: types"
+npm run -s typecheck
+
+echo "pre-push: stories + axe"
+npm test --silent
