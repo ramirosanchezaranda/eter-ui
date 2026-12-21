@@ -1,3 +1,6 @@
+"use client";
+
+import { motion, useReducedMotion } from "motion/react";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +15,7 @@ const BRACE_RIGHT = "M55.0 30.4L55.7 30.6L56.3 30.8L56.8 31.0L57.2 31.3L57.5 31.
  */
 export function LogoMark({ className }: { className?: string }) {
   const id = useId();
+  const reduce = useReducedMotion();
   const tile = `${id}-tile`;
   const silver = `${id}-silver`;
   const dots = `${id}-dots`;
@@ -44,7 +48,16 @@ export function LogoMark({ className }: { className?: string }) {
       <path d={NOTCH} fill={`url(#${tile})`} />
       <g fill={`url(#${silver})`}>{mark}</g>
       <g fill={`url(#${dots})`}>{mark}</g>
-      <circle cx="88" cy="12" r="9" fill="var(--brand)" />
+      {/* The drop in the notch breathes, like the AI presence (see LiveDrop). */}
+      <motion.circle
+        cx="88"
+        cy="12"
+        r="9"
+        fill="var(--brand)"
+        style={{ transformBox: "fill-box", transformOrigin: "center" }}
+        animate={reduce ? { scale: 1 } : { scale: [1, 1.14, 1] }}
+        transition={reduce ? { duration: 0 } : { duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
+      />
     </svg>
   );
 }
