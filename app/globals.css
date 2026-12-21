@@ -53,6 +53,31 @@
   --sidebar-accent-foreground: #111113;
   --sidebar-border: #dcdce3;
   --sidebar-ring: #d93a10;
+
+  /* Shadow for notched surfaces. drop-shadow follows the cut-out shape; box-shadow would not. */
+  --notch-shadow: drop-shadow(0 1px 1px rgb(17 17 19 / 0.05)) drop-shadow(0 8px 14px rgb(17 17 19 / 0.07))
+    drop-shadow(0 24px 32px rgb(17 17 19 / 0.08));
+}
+
+/*
+ * Elevation. Shadows are tinted with the ink color (#111113), never pure black,
+ * and stacked: a tight one for the edge, wider ones for the distance.
+ *   xs ... badges, small controls
+ *   sm ... tiles and buttons on a surface
+ *   md ... surfaces on the ground
+ *   lg ... things that float (menus, dialogs)
+ *   brand  the orange buttons, with a colored glow
+ *   well . inset, for areas carved into a surface
+ */
+@theme {
+  --shadow-xs: 0 1px 2px 0 rgb(17 17 19 / 0.06);
+  --shadow-sm: 0 1px 2px 0 rgb(17 17 19 / 0.05), 0 4px 12px -4px rgb(17 17 19 / 0.12);
+  --shadow-md: 0 1px 2px 0 rgb(17 17 19 / 0.04), 0 8px 20px -6px rgb(17 17 19 / 0.1),
+    0 24px 48px -16px rgb(17 17 19 / 0.14);
+  --shadow-lg: 0 2px 4px 0 rgb(17 17 19 / 0.05), 0 16px 32px -8px rgb(17 17 19 / 0.16),
+    0 40px 80px -24px rgb(17 17 19 / 0.2);
+  --shadow-brand: 0 1px 2px 0 rgb(217 58 16 / 0.35), 0 10px 24px -6px rgb(255 74 28 / 0.55);
+  --inset-shadow-well: inset 0 1px 3px 0 rgb(17 17 19 / 0.08), inset 0 0 0 1px rgb(17 17 19 / 0.02);
 }
 
 @theme inline {
@@ -120,8 +145,10 @@
 @layer components {
   /*
    * Notched surface: a card with its top-right corner cut out, where a
-   * button or an avatar sits. The cut is drawn on a background layer
-   * (::before) so focus rings and content are never clipped.
+   * button or an avatar sits. Used through the <Notched> component.
+   *   .notched-surface ........... carries the shadow (drop-shadow follows the shape)
+   *   .notched-surface::before ... the clipped background
+   * Content sits outside the clipped layer, so focus rings are never cut.
    * Browsers without clip-path: shape() get a plain rounded card.
    */
   .notched {
@@ -130,16 +157,21 @@
     position: relative;
     isolation: isolate;
   }
-  .notched::before {
-    content: "";
+  .notched-surface {
     position: absolute;
     inset: 0;
     z-index: -1;
+    filter: var(--notch-shadow);
+  }
+  .notched-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
     background: var(--notch-bg, var(--card));
     border-radius: var(--notch-r);
   }
   @supports (clip-path: shape(from 0 0, line to 100% 100%)) {
-    .notched::before {
+    .notched-surface::before {
       border-radius: 0;
       clip-path: shape(
         from 0 var(--notch-r),
@@ -205,6 +237,7 @@
     background: var(--muted);
     font-family: var(--font-mono);
     font-size: 0.85em;
+    white-space: nowrap;
   }
   .doc table {
     width: 100%;
