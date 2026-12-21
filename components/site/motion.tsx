@@ -3,14 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion, type Transition } from "motion/react";
 import type { ReactNode } from "react";
-
-// The four presets from Principles → Motion.
-export const springs = {
-  snappy: { type: "spring", stiffness: 420, damping: 20 },
-  elastic: { type: "spring", stiffness: 380, damping: 18 },
-  drop: { type: "spring", stiffness: 260, damping: 11 },
-  soft: { type: "spring", stiffness: 300, damping: 24 },
-} satisfies Record<string, Transition>;
+import { springs } from "@/registry/eter/springs/springs";
 
 const instant: Transition = { duration: 0 };
 

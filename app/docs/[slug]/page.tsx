@@ -5,7 +5,7 @@ import { guides } from "@/content/guides";
 import { ComponentDoc } from "@/components/site/component-doc";
 import { DocPager } from "@/components/site/doc-pager";
 import { PressLink, Reveal } from "@/components/site/motion";
-import { Notched } from "@/components/site/notched";
+import { Notched } from "@/registry/eter/notched/notched";
 import { StatusBadge } from "@/components/site/status-badge";
 import { docs, getDoc } from "@/lib/docs";
 import { site } from "@/lib/site";

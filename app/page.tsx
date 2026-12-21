@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PressLink, Reveal, StreamedWords } from "@/components/site/motion";
-import { Notched } from "@/components/site/notched";
+import { Notched } from "@/registry/eter/notched/notched";
 import { StatusBadge } from "@/components/site/status-badge";
 import { docs } from "@/lib/docs";
 import { site } from "@/lib/site";
