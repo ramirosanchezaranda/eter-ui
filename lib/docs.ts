@@ -37,6 +37,12 @@ export const docs: Doc[] = [
     section: "Getting started",
   },
   {
+    slug: "motion",
+    title: "Motion",
+    description: "The live drop, rolling numbers and the silver shimmer, built from eterCore's identity.",
+    section: "Getting started",
+  },
+  {
     slug: "theming",
     title: "Theming",
     description: "Colors, elevation, type and radius, as CSS variables.",

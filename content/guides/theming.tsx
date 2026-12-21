@@ -6,6 +6,7 @@ const colors = [
   { token: "--border", value: "#dcdce3", use: "Dividers and inputs." },
   { token: "--brand", value: "#ff4a1c", use: "The accent. Always with dark text: 5.6:1. White on it fails (3.4:1)." },
   { token: "--ring", value: "#d93a10", use: "Focus rings. 3.9:1 on the ground, above the 3:1 minimum." },
+  { token: "--glow", value: "#82aaff", use: "eterCore blue, for glows and rings only: 2.3:1 on white, never text on light." },
 ];
 
 // Full class names, so Tailwind can find them in this file.
