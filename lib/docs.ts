@@ -170,6 +170,60 @@ const [input, setInput] = useState("");
     },
   },
   {
+    slug: "steps",
+    title: "Steps",
+    description: "An agent's steps on a rail. Each finished step sends a drop down to the next one.",
+    section: "Components",
+    component: {
+      status: "in-progress",
+      usage: `<Steps
+  steps={[
+    { label: "Draft the schema", status: "done" },
+    { label: "Write the migration", status: "active" },
+    { label: "Seed sample data", status: "pending" },
+  ]}
+/>`,
+      states: ["Done, active (the node breathes) and pending (hollow, muted)."],
+      motion: [
+        "The rail is a contour line, like the ones in eterCore's logo.",
+        "When a step completes, its node spills a ring of orange.",
+        "A drop runs down the line to the next step, filling it with orange on the way (eterCore's reveal curve).",
+      ],
+      accessibility: [
+        "Status is in the text, not only in color: each step says done, in progress or pending.",
+        "The active step has aria-current=\"step\".",
+        "With reduced motion: no spill, no traveling drop, no breathing.",
+      ],
+    },
+  },
+  {
+    slug: "tool-call",
+    title: "Tool Call",
+    description: "A tool call that starts as a pill and stretches into a card when results arrive.",
+    section: "Components",
+    component: {
+      status: "in-progress",
+      usage: `<ToolCall
+  status={part.state === "output-available" ? "done" : "running"}
+  label="Searching the web"
+  summary="Found 3 sources"
+>
+  <SourceList sources={part.output} />
+</ToolCall>`,
+      states: ["Running: a pill with the drop thinking and the label in silver.", "Done: a card with the result.", "Error: the pill shakes and says why."],
+      motion: [
+        "The pill's shape and size spring into a card (Soft).",
+        "The result is uncovered with eterCore's reveal wipe.",
+        "A failure shakes once, like a short no.",
+      ],
+      accessibility: [
+        "A status announces what's happening, the summary when done, and the failure.",
+        "Failure is in the text and an icon, not only in color.",
+        "With reduced motion: no morph, no wipe, no shake.",
+      ],
+    },
+  },
+  {
     slug: "approval-card",
     title: "Approval Card",
     description: "Asks a person to approve an action before an agent runs it.",

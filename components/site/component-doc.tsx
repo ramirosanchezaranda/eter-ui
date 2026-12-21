@@ -4,12 +4,16 @@ import { site } from "@/lib/site";
 import { CodeBlock } from "./code-block";
 import { ComposerPreview } from "./previews/composer-preview";
 import { MessagePreview } from "./previews/message-preview";
+import { StepsPreview } from "./previews/steps-preview";
 import { ThinkingPreview } from "./previews/thinking-preview";
+import { ToolCallPreview } from "./previews/tool-call-preview";
 
 const previews: Partial<Record<string, ComponentType>> = {
   message: MessagePreview,
   composer: ComposerPreview,
   thinking: ThinkingPreview,
+  steps: StepsPreview,
+  "tool-call": ToolCallPreview,
 };
 
 export function ComponentDoc({ slug, spec }: { slug: string; spec: ComponentSpec }) {

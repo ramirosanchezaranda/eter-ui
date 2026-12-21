@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { LiveDropDemo, RollingNumberDemo, SilverShimmerDemo } from "@/components/site/previews/motion-showcase";
 
-const coming = [
-  { name: "Drop cursor", text: "While an answer streams, the drop is the cursor. When it ends, it flies into the notch.", where: "Message" },
-  { name: "Thought trail", text: "Each new thought arrives sharp; older ones rise and blur, then everything folds into the notch.", where: "Thinking" },
-  { name: "Traveling drop", text: "A drop runs along a contour-line rail to the next step and spills into it.", where: "Steps" },
-  { name: "Chip to card", text: "A tool call starts as a pill and stretches into a card when results arrive. It shakes if it fails.", where: "ToolCall" },
-  { name: "Bouncy versions", text: "Swipe between regenerated answers, with elastic edges and dots that stretch.", where: "Message" },
+const inComponents = [
+  { name: "Drop cursor", text: "While an answer streams, the drop is the cursor. When it ends, it flies into the notch.", slug: "message", where: "Message" },
+  { name: "Bouncy versions", text: "Swipe between regenerated answers, with elastic edges and dots that stretch.", slug: "message", where: "Message" },
+  { name: "Thought trail", text: "Each new thought arrives sharp; older ones rise and blur, then everything folds into the notch.", slug: "thinking", where: "Thinking" },
+  { name: "Traveling drop", text: "A drop runs along a contour-line rail to the next step and spills into it.", slug: "steps", where: "Steps" },
+  { name: "Chip to card", text: "A tool call starts as a pill and stretches into a card when results arrive. It shakes if it fails.", slug: "tool-call", where: "Tool Call" },
 ];
 
 export default function Motion() {
@@ -49,11 +49,12 @@ export default function Motion() {
         start with a long, soft landing (<code>cubic-bezier(0.23, 1, 0.75, 1)</code>, 0.8s).
       </p>
 
-      <h2 id="coming">Coming next</h2>
+      <h2 id="in-components">In the components</h2>
       <ul>
-        {coming.map((item) => (
+        {inComponents.map((item) => (
           <li key={item.name}>
-            <strong className="font-semibold">{item.name}</strong> ({item.where}): {item.text}
+            <strong className="font-semibold">{item.name}</strong> (
+            <Link href={`/docs/${item.slug}`}>{item.where}</Link>): {item.text}
           </li>
         ))}
       </ul>
