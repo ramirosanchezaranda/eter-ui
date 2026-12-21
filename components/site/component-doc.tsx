@@ -3,9 +3,13 @@ import type { ComponentSpec } from "@/lib/docs";
 import { site } from "@/lib/site";
 import { CodeBlock } from "./code-block";
 import { MessagePreview } from "./previews/message-preview";
+import { StepsPreview } from "./previews/steps-preview";
+import { ToolCallPreview } from "./previews/tool-call-preview";
 
 const previews: Partial<Record<string, ComponentType>> = {
   message: MessagePreview,
+  steps: StepsPreview,
+  "tool-call": ToolCallPreview,
 };
 
 export function ComponentDoc({ slug, spec }: { slug: string; spec: ComponentSpec }) {
