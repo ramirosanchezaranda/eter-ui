@@ -1,0 +1,60 @@
+import type { ComponentSpec } from "@/lib/docs";
+import { site } from "@/lib/site";
+import { CodeBlock } from "./code-block";
+
+export function ComponentDoc({ slug, spec }: { slug: string; spec: ComponentSpec }) {
+  return (
+    <>
+      <div className="grid h-56 place-items-center rounded-2xl bg-background inset-shadow-well">
+        <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
+          <span aria-hidden className="size-4 rounded-full bg-brand shadow-brand motion-safe:animate-pulse" />
+          Preview coming soon
+        </div>
+      </div>
+
+      <h2 id="installation">Installation</h2>
+      <CodeBlock code={`npx shadcn@latest add ${site.url}/r/${slug}.json`} />
+      {spec.status !== "ready" ? (
+        <p className="text-muted-foreground">
+          This command works once the component is ready. Follow the progress on{" "}
+          <a href={site.repo}>GitHub</a>.
+        </p>
+      ) : null}
+
+      <h2 id="usage">Usage</h2>
+      <CodeBlock code={spec.usage} label={spec.status === "ready" ? "Example" : "Planned API"} />
+
+      <h2 id="states">States</h2>
+      <ul>
+        {spec.states.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+
+      <h2 id="motion">Motion</h2>
+      <ul>
+        {spec.motion.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+
+      {spec.gesture ? (
+        <>
+          <h2 id="gesture">Gesture</h2>
+          <p>{spec.gesture.name}</p>
+          <p>
+            <strong className="font-semibold">Without the gesture: </strong>
+            {spec.gesture.alternative}
+          </p>
+        </>
+      ) : null}
+
+      <h2 id="accessibility">Accessibility</h2>
+      <ul>
+        {spec.accessibility.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </>
+  );
+}
