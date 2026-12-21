@@ -1,16 +1,30 @@
+import type { ComponentType } from "react";
 import type { ComponentSpec } from "@/lib/docs";
 import { site } from "@/lib/site";
 import { CodeBlock } from "./code-block";
+import { MessagePreview } from "./previews/message-preview";
+
+const previews: Partial<Record<string, ComponentType>> = {
+  message: MessagePreview,
+};
 
 export function ComponentDoc({ slug, spec }: { slug: string; spec: ComponentSpec }) {
+  const Preview = previews[slug];
+
   return (
     <>
-      <div className="grid h-56 place-items-center rounded-2xl bg-background inset-shadow-well">
-        <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
-          <span aria-hidden className="size-4 rounded-full bg-brand shadow-brand motion-safe:animate-pulse" />
-          Preview coming soon
+      {Preview ? (
+        <div className="rounded-2xl bg-background p-4 inset-shadow-well md:p-8">
+          <Preview />
         </div>
-      </div>
+      ) : (
+        <div className="grid h-56 place-items-center rounded-2xl bg-background inset-shadow-well">
+          <div className="flex flex-col items-center gap-3 text-sm text-muted-foreground">
+            <span aria-hidden className="size-4 rounded-full bg-brand shadow-brand motion-safe:animate-pulse" />
+            Preview coming soon
+          </div>
+        </div>
+      )}
 
       <h2 id="installation">Installation</h2>
       <CodeBlock code={`npx shadcn@latest add ${site.url}/r/${slug}.json`} />

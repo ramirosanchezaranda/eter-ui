@@ -48,36 +48,37 @@ export const docs: Doc[] = [
     description: "A chat message. Pinch it to switch between the full answer, its steps and a summary.",
     section: "Components",
     component: {
-      status: "planned",
-      usage: `<Conversation zoomable>
+      status: "in-progress",
+      usage: `<Conversation>
+  <Message role="user">{question}</Message>
   <Message
     role="assistant"
     summary={summary}
     details={steps}
-    level={level}
-    onLevelChange={setLevel}
+    streaming={status === "streaming"}
   >
     {text}
   </Message>
 </Conversation>`,
       states: [
         "User and assistant roles.",
-        "Streaming: words arrive one by one.",
-        "Three levels: full answer, steps, summary.",
+        "Streaming: words arrive one by one. Levels unlock when the answer is complete.",
+        "Three levels: summary, steps, full answer. A message only offers the levels it has content for.",
       ],
       motion: [
         "Enters with a spring pop and a short blur fade.",
-        "Streamed words fade in from a light blur (max 8px).",
-        "Level changes animate the height with the Soft spring.",
+        "Streamed words fade in from a light blur.",
+        "Switching levels crossfades the text and springs the height (Soft).",
       ],
       gesture: {
-        name: "Pinch to summarize: pinch in to go one level shorter, out to go one level longer.",
-        alternative: "A level button on the message, and the keys 1, 2 and 3 while the message has focus.",
+        name: "Pinch to summarize: pinch in for a shorter level, out for a longer one. On a trackpad, pinch works too.",
+        alternative: "The orange button in the notch cycles the levels. With the message focused: 1, 2, 3, or − and +.",
       },
       accessibility: [
         "Level changes are announced in a polite live region.",
+        "While streaming, the message is aria-busy, so screen readers wait for the full text.",
         "The summary comes from the model with the answer, so pinching never waits on a request.",
-        "With reduced motion, levels switch without animation.",
+        "With reduced motion, everything switches without animation.",
       ],
     },
   },
