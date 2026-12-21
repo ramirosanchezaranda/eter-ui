@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "check": "npm run lint && npm run typecheck",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "cn": "^0.5.2",
