@@ -2,11 +2,12 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AlignLeft, ListOrdered, Text, type LucideIcon } from "lucide-react";
-import { useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Notched } from "@/registry/eter/notched/notched";
 import { springs } from "@/registry/eter/springs/springs";
 import { AnimatedHeight } from "./animated-height";
+import { StreamedText } from "./streamed-text";
 import { usePinch } from "./use-pinch";
 
 export type MessageLevel = "summary" | "steps" | "full";
@@ -78,6 +79,8 @@ function AssistantMessage({
 }: MessageProps) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  // The drop is the cursor while text streams, then flies into the notch and becomes the button.
+  const dropId = useId();
   const [ownLevel, setOwnLevel] = useState<MessageLevel>(defaultLevel);
   const [announcement, setAnnouncement] = useState("");
 
@@ -136,19 +139,35 @@ function AssistantMessage({
       >
         {hasLevels ? (
           <>
-            <motion.button
-              type="button"
-              onClick={() => changeLevel(next)}
-              disabled={!canZoom}
-              whileTap={reduce || !canZoom ? undefined : { scale: 0.88 }}
-              transition={springs.snappy}
-              className="absolute top-1 right-1 grid size-10 place-items-center rounded-full bg-brand text-brand-foreground shadow-brand transition-opacity disabled:opacity-40"
-            >
-              <Icon aria-hidden className="size-4" />
-              <span className="sr-only">
-                Length: {LEVELS[level].label}. Switch to {LEVELS[next].label.toLowerCase()}
-              </span>
-            </motion.button>
+            {/* While streaming the notch is empty: the drop is at the end of the text. */}
+            {canZoom ? (
+              <motion.button
+                type="button"
+                onClick={() => changeLevel(next)}
+                whileTap={reduce ? undefined : { scale: 0.88 }}
+                transition={springs.snappy}
+                className="absolute top-1 right-1 grid size-10 place-items-center text-brand-foreground"
+              >
+                <motion.span
+                  layoutId={dropId}
+                  // The flight from the cursor into the notch: firm, so it doesn't overshoot onto other messages.
+                  transition={{ layout: reduce ? { duration: 0 } : springs.soft }}
+                  style={{ borderRadius: 999 }}
+                  className="absolute inset-0 bg-brand shadow-brand"
+                />
+                <motion.span
+                  initial={reduce ? false : { opacity: 0, scale: 0.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={reduce ? { duration: 0 } : { ...springs.snappy, delay: 0.3 }}
+                  className="relative"
+                >
+                  <Icon aria-hidden className="size-4" />
+                </motion.span>
+                <span className="sr-only">
+                  Length: {LEVELS[level].label}. Switch to {LEVELS[next].label.toLowerCase()}
+                </span>
+              </motion.button>
+            ) : null}
             {/* Tall enough to clear the notch, so the text below can use the full width. */}
             <p className="m-0 flex h-7 items-start font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
               {LEVELS[level].label}
@@ -181,7 +200,9 @@ function AssistantMessage({
                 </ol>
               ) : null}
               {level === "full" ? (
-                <p className="m-0 whitespace-pre-wrap">{streaming ? <StreamedText text={children} /> : children}</p>
+                <p className="m-0 whitespace-pre-wrap">
+                  {streaming ? <StreamedText text={children} cursorId={dropId} /> : children}
+                </p>
               ) : null}
             </motion.div>
           </AnimatePresence>
@@ -206,20 +227,4 @@ function Surface({
   ) : (
     <article className={cn("bg-card shadow-md", className)} {...props} />
   );
-}
-
-/* Each new word fades in from a light blur as it arrives. */
-function StreamedText({ text }: { text: string }) {
-  const reduce = useReducedMotion();
-  return text.split(" ").map((word, index) => (
-    <motion.span
-      key={index}
-      initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)" }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-    >
-      {index > 0 ? " " : ""}
-      {word}
-    </motion.span>
-  ));
 }
