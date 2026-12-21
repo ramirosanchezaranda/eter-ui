@@ -16,8 +16,12 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            // CHROME_PATH lets a machine use its installed Chrome instead of Playwright's.
-            provider: playwright({ launchOptions: { executablePath: process.env.CHROME_PATH } }),
+            provider: playwright({
+              // CHROME_PATH lets a machine use its installed Chrome instead of Playwright's.
+              launchOptions: { executablePath: process.env.CHROME_PATH },
+              // Tests see the final state of every animation, so axe never checks a half-faded frame.
+              contextOptions: { reducedMotion: "reduce" },
+            }),
             instances: [{ browser: "chromium" }],
           },
         },

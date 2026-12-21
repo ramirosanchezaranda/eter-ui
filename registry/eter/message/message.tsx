@@ -1,0 +1,225 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AlignLeft, ListOrdered, Text, type LucideIcon } from "lucide-react";
+import { useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Notched } from "@/registry/eter/notched/notched";
+import { springs } from "@/registry/eter/springs/springs";
+import { AnimatedHeight } from "./animated-height";
+import { usePinch } from "./use-pinch";
+
+export type MessageLevel = "summary" | "steps" | "full";
+
+// Shortest to longest. Pinching in moves left, pinching out moves right.
+const ORDER: MessageLevel[] = ["summary", "steps", "full"];
+
+const LEVELS: Record<MessageLevel, { label: string; icon: LucideIcon }> = {
+  summary: { label: "Summary", icon: Text },
+  steps: { label: "Steps", icon: ListOrdered },
+  full: { label: "Full answer", icon: AlignLeft },
+};
+
+export type MessageProps = {
+  role: "user" | "assistant";
+  /** The full text of the message. */
+  children: string;
+  /** A short version, written by the model together with the answer. */
+  summary?: string;
+  /** The answer as a list of steps. */
+  details?: string[];
+  /** Controlled level. Leave it out to let the message keep its own. */
+  level?: MessageLevel;
+  defaultLevel?: MessageLevel;
+  onLevelChange?: (level: MessageLevel) => void;
+  /** True while the text is still arriving. */
+  streaming?: boolean;
+  className?: string;
+};
+
+export function Conversation({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div role="log" aria-label="Conversation" className={cn("flex flex-col gap-4", className)}>
+      {children}
+    </div>
+  );
+}
+
+export function Message(props: MessageProps) {
+  return props.role === "user" ? <UserMessage {...props} /> : <AssistantMessage {...props} />;
+}
+
+function UserMessage({ children, className }: MessageProps) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12, scale: 0.94 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={reduce ? { duration: 0 } : springs.snappy}
+      className={cn(
+        "max-w-[80%] self-end rounded-3xl rounded-br-lg bg-primary px-5 py-3 text-[15px] leading-6 text-primary-foreground shadow-sm",
+        className,
+      )}
+    >
+      <p className="m-0 whitespace-pre-wrap">{children}</p>
+    </motion.div>
+  );
+}
+
+function AssistantMessage({
+  children,
+  summary,
+  details,
+  level: controlledLevel,
+  defaultLevel = "full",
+  onLevelChange,
+  streaming = false,
+  className,
+}: MessageProps) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const [ownLevel, setOwnLevel] = useState<MessageLevel>(defaultLevel);
+  const [announcement, setAnnouncement] = useState("");
+
+  // Only the levels this message has content for.
+  const available = ORDER.filter(
+    (item) => item === "full" || (item === "steps" ? Boolean(details?.length) : Boolean(summary)),
+  );
+  const wanted = controlledLevel ?? ownLevel;
+  const level = available.includes(wanted) ? wanted : "full";
+  const hasLevels = available.length > 1;
+  // While the text streams, the levels exist but stay locked until the answer is complete.
+  const canZoom = hasLevels && !streaming;
+
+  function changeLevel(next: MessageLevel) {
+    if (next === level) return;
+    if (controlledLevel === undefined) setOwnLevel(next);
+    onLevelChange?.(next);
+    setAnnouncement(`Showing ${LEVELS[next].label.toLowerCase()}`);
+  }
+
+  function step(direction: -1 | 1) {
+    const index = available.indexOf(level) + direction;
+    if (index >= 0 && index < available.length) changeLevel(available[index]);
+  }
+
+  usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (!canZoom || event.target !== event.currentTarget) return;
+    const byNumber = ORDER[Number(event.key) - 1];
+    if (byNumber && available.includes(byNumber)) changeLevel(byNumber);
+    else if (event.key === "-") step(-1);
+    else if (event.key === "+" || event.key === "=") step(1);
+    else return;
+    event.preventDefault();
+  }
+
+  const next = available[(available.indexOf(level) + 1) % available.length];
+  const Icon = LEVELS[level].icon;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(8px)" }}
+      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
+      className={cn("max-w-[92%] self-start", className)}
+    >
+      <Surface
+        notched={hasLevels}
+        ref={ref}
+        aria-label={canZoom ? `Assistant message, ${LEVELS[level].label.toLowerCase()}` : "Assistant message"}
+        aria-busy={streaming || undefined}
+        tabIndex={canZoom ? 0 : undefined}
+        onKeyDown={onKeyDown}
+        className={cn("rounded-3xl px-5 pt-4 pb-5", canZoom && "touch-pan-y")}
+      >
+        {hasLevels ? (
+          <>
+            <motion.button
+              type="button"
+              onClick={() => changeLevel(next)}
+              disabled={!canZoom}
+              whileTap={reduce || !canZoom ? undefined : { scale: 0.88 }}
+              transition={springs.snappy}
+              className="absolute top-1 right-1 grid size-10 place-items-center rounded-full bg-brand text-brand-foreground shadow-brand transition-opacity disabled:opacity-40"
+            >
+              <Icon aria-hidden className="size-4" />
+              <span className="sr-only">
+                Length: {LEVELS[level].label}. Switch to {LEVELS[next].label.toLowerCase()}
+              </span>
+            </motion.button>
+            {/* Tall enough to clear the notch, so the text below can use the full width. */}
+            <p className="m-0 flex h-7 items-start font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
+              {LEVELS[level].label}
+            </p>
+          </>
+        ) : null}
+
+        <AnimatedHeight>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.div
+              key={level}
+              initial={{ opacity: 0, filter: "blur(6px)" }}
+              animate={{ opacity: 1, filter: "blur(0px)" }}
+              exit={{ opacity: 0, filter: "blur(6px)" }}
+              transition={{ duration: reduce ? 0 : 0.25 }}
+              className="text-[15px] leading-7"
+            >
+              {level === "summary" ? <p className="m-0">{summary}</p> : null}
+              {/* role="list": Safari drops list semantics when list-style is none. */}
+              {level === "steps" ? (
+                <ol role="list" className="m-0 flex list-none flex-col gap-1.5 p-0">
+                  {details?.map((item, index) => (
+                    <li key={item} className="m-0 flex gap-3">
+                      <span aria-hidden className="font-mono text-sm leading-7 text-muted-foreground">
+                        {index + 1}
+                      </span>
+                      {item}
+                    </li>
+                  ))}
+                </ol>
+              ) : null}
+              {level === "full" ? (
+                <p className="m-0 whitespace-pre-wrap">{streaming ? <StreamedText text={children} /> : children}</p>
+              ) : null}
+            </motion.div>
+          </AnimatePresence>
+        </AnimatedHeight>
+
+        <span role="status" className="sr-only">
+          {announcement}
+        </span>
+      </Surface>
+    </motion.div>
+  );
+}
+
+/* A notched card when there's a level button to sit in the notch, a plain card otherwise. */
+function Surface({
+  notched,
+  className,
+  ...props
+}: ComponentProps<"article"> & { notched: boolean }) {
+  return notched ? (
+    <Notched as="article" className={cn("[--notch-n:48px] [--notch-r:20px]", className)} {...props} />
+  ) : (
+    <article className={cn("bg-card shadow-md", className)} {...props} />
+  );
+}
+
+/* Each new word fades in from a light blur as it arrives. */
+function StreamedText({ text }: { text: string }) {
+  const reduce = useReducedMotion();
+  return text.split(" ").map((word, index) => (
+    <motion.span
+      key={index}
+      initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
+      animate={{ opacity: 1, filter: "blur(0px)" }}
+      transition={{ duration: 0.3, ease: "easeOut" }}
+    >
+      {index > 0 ? " " : ""}
+      {word}
+    </motion.span>
+  ));
+}
