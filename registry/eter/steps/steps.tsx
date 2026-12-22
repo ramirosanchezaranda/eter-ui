@@ -167,7 +167,8 @@ function Segment({ height, filled }: { height: number; filled: boolean }) {
       width="16"
       height={height}
       viewBox={`0 0 16 ${height}`}
-      className="pointer-events-none absolute top-0 left-0 overflow-visible"
+      // A layer of its own: the traveling drop repaints this narrow strip and not the whole card.
+      className="pointer-events-none absolute top-0 left-0 overflow-visible will-change-transform"
     >
       <path d={d} fill="none" stroke="var(--border)" strokeWidth="2" strokeLinecap="round" />
       <motion.path

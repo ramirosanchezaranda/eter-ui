@@ -238,6 +238,8 @@
     background-clip: text;
     -webkit-background-clip: text;
     animation: silver-sweep 2s linear infinite;
+    /* A layer of its own, so the sweep doesn't repaint the card under it. */
+    will-change: transform;
   }
   .silver-shimmer[data-tone="light"] {
     --silver-dot: rgb(92 96 106 / 0.45);

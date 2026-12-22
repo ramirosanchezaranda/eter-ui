@@ -51,7 +51,8 @@ export function LiveDrop({ state = "idle", level, label, className }: LiveDropPr
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
-      className={cn("size-6 overflow-visible", className)}
+      // While it loops it gets a layer of its own, so it doesn't repaint the card under it.
+      className={cn("size-6 overflow-visible", state !== "done" && "will-change-transform", className)}
     >
       {state === "listening" && !reduce
         ? [0, 1].map((ring) => (
