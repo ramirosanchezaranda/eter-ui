@@ -23,6 +23,10 @@ export type ThinkingProps = {
 const TRAIL = 3; // thoughts visible while thinking; older ones have floated away
 const PULL_TO_TOGGLE = 40; // px
 
+// For heights that close to 0. The Soft spring overshoots, and past 0 that means a negative
+// height: the browser ignores it and the card freezes, then jumps. More damping, no overshoot.
+const collapse = { ...springs.soft, damping: 36 };
+
 export function Thinking({ status, thoughts, duration, defaultOpen = false, className }: ThinkingProps) {
   const reduce = useReducedMotion() ?? false;
   const id = useId();
@@ -101,7 +105,7 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
                 : // Folding into the notch: up and to the right, shrinking, gone.
                   { opacity: 0, height: 0, scale: 0.3, x: 60, y: -24, filter: "blur(6px)" }
             }
-            transition={reduce ? { duration: 0 } : { ...springs.soft, opacity: { duration: 0.35 } }}
+            transition={reduce ? { duration: 0 } : { ...springs.soft, height: collapse, opacity: { duration: 0.35 } }}
             style={{ transformOrigin: "top right" }}
             className="m-0 mt-2 flex list-none flex-col gap-1.5 overflow-hidden p-0 [mask-image:linear-gradient(to_bottom,transparent,rgb(0_0_0/0.35)_30%,black_70%)]"
           >
@@ -141,7 +145,7 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
         hidden={thinking}
         initial={false}
         animate={{ height: open && !thinking ? "auto" : 0, opacity: open && !thinking ? 1 : 0 }}
-        transition={reduce ? { duration: 0 } : springs.soft}
+        transition={reduce ? { duration: 0 } : { ...springs.soft, height: collapse }}
         className="overflow-hidden"
       >
         <ol className="m-0 mt-2 flex list-none flex-col gap-2 border-l-2 border-border p-0 pl-4" role="list">
