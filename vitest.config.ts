@@ -1,4 +1,5 @@
 import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vitest/config";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
@@ -29,10 +30,11 @@ export default defineConfig({
       {
         // Stories run with reduced motion, so they can't tell whether an animation runs.
         // These few tests keep motion on and check that things really move.
+        plugins: [tailwindcss()],
         resolve: { alias: { "@": import.meta.dirname } },
         test: {
           name: "motion",
-          include: ["registry/**/*.motion.test.tsx"],
+          include: ["{components,registry}/**/*.motion.test.tsx"],
           browser: {
             enabled: true,
             headless: true,
