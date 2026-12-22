@@ -5,7 +5,7 @@ import { AlignLeft, ListOrdered, Text, type LucideIcon } from "lucide-react";
 import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Notched } from "@/registry/eter/notched/notched";
-import { springs } from "@/registry/eter/springs/springs";
+import { sharp, springs } from "@/registry/eter/springs/springs";
 import { AnimatedHeight } from "./animated-height";
 import { StreamedText } from "./streamed-text";
 import { usePinch } from "./use-pinch";
@@ -124,7 +124,7 @@ function AssistantMessage({
   return (
     <motion.div
       initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(8px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      animate={{ opacity: 1, y: 0, scale: 1, ...sharp }}
       transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
       className={cn("max-w-[92%] self-start", className)}
     >
@@ -180,7 +180,7 @@ function AssistantMessage({
             <motion.div
               key={level}
               initial={{ opacity: 0, filter: "blur(6px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
+              animate={{ opacity: 1, ...sharp }}
               exit={{ opacity: 0, filter: "blur(6px)" }}
               transition={{ duration: reduce ? 0 : 0.25 }}
               className="text-[15px] leading-7"

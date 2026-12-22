@@ -26,7 +26,7 @@ export default function Home() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 pb-16 md:gap-6 md:px-6">
-      <Reveal>
+      <Reveal large>
         <Notched as="section" className="px-6 pt-10 pb-8 [--notch-n:72px] md:px-12 md:pt-16 md:pb-12 md:[--notch-n:112px] md:[--notch-r:32px]">
           <PressLink
             href="/docs/introduction"
@@ -65,7 +65,7 @@ export default function Home() {
         </Notched>
       </Reveal>
 
-      <Reveal>
+      <Reveal large>
         <section aria-labelledby="components-title" className="rounded-3xl bg-card px-6 py-8 shadow-md md:px-12 md:py-12">
           <h2 id="components-title" className="text-2xl font-semibold tracking-tight md:text-3xl">
             Components

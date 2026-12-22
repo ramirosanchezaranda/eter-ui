@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { sharp } from "@/registry/eter/springs/springs";
 
 /* Each new word fades in from a light blur; the drop waits at the end as the cursor. */
 export function StreamedText({ text, cursorId }: { text: string; cursorId: string }) {
@@ -11,7 +12,7 @@ export function StreamedText({ text, cursorId }: { text: string; cursorId: strin
         <motion.span
           key={index}
           initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
-          animate={{ opacity: 1, filter: "blur(0px)" }}
+          animate={{ opacity: 1, ...sharp }}
           transition={{ duration: 0.3, ease: "easeOut" }}
         >
           {index > 0 ? " " : ""}

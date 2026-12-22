@@ -4,7 +4,7 @@ import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion, use
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { springs } from "@/registry/eter/springs/springs";
+import { sharp, springs } from "@/registry/eter/springs/springs";
 
 type VersionsProps = {
   /** One child per version, oldest first. */
@@ -140,7 +140,7 @@ export function Versions({
               key={index}
               custom={direction}
               initial={{ x: offset * direction, opacity: 0, filter: reduce ? "none" : "blur(6px)" }}
-              animate={{ x: 0, opacity: 1, filter: reduce ? "none" : "blur(0px)" }}
+              animate={{ x: 0, opacity: 1, ...sharp }}
               exit={{ x: -offset * direction, opacity: 0, filter: reduce ? "none" : "blur(6px)" }}
               transition={reduce ? { duration: 0 } : { ...springs.soft, opacity: { duration: 0.2 } }}
               className="flex flex-col"

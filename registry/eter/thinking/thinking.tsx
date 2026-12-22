@@ -8,7 +8,7 @@ import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { Notched } from "@/registry/eter/notched/notched";
 import { RollingNumber } from "@/registry/eter/rolling-number/rolling-number";
 import { SilverShimmer } from "@/registry/eter/silver-shimmer/silver-shimmer";
-import { springs } from "@/registry/eter/springs/springs";
+import { sharp, springs } from "@/registry/eter/springs/springs";
 
 export type ThinkingProps = {
   status: "thinking" | "done";
@@ -122,8 +122,8 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
                     animate={{
                       opacity: 1,
                       scale: reduce ? 1 : 1 - age * 0.03,
-                      filter: reduce ? "none" : `blur(${age * 1.5}px)`,
                       y: 0,
+                      ...(reduce || age === 0 ? sharp : { filter: `blur(${age * 1.5}px)` }),
                     }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14, filter: "blur(6px)" }}
                     transition={reduce ? { duration: 0 } : springs.soft}

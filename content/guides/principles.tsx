@@ -53,7 +53,11 @@ export default function Principles() {
 
       <h2 id="blur">Blur</h2>
       <ol>
-        <li>Eight pixels at most, and only while something animates. A fixed blur over a large area is slow on low-end phones.</li>
+        <li>Eight pixels at most, only while something animates, and only on small things. A section or a whole card enters without it.</li>
+        <li>
+          When the animation ends the filter comes off. <code>blur(0px)</code> looks like nothing, but the
+          browser still runs it on every frame. End on <code>sharp</code>, which removes it.
+        </li>
         <li>Never on the text someone is reading: only on what comes in, goes out or stays behind.</li>
         <li>The final state is always sharp. Blurred text doesn&apos;t count as readable.</li>
       </ol>

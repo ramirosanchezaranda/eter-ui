@@ -3,30 +3,33 @@
 import Link from "next/link";
 import { motion, useReducedMotion, type Transition } from "motion/react";
 import type { ReactNode } from "react";
-import { springs } from "@/registry/eter/springs/springs";
+import { sharp, springs } from "@/registry/eter/springs/springs";
 
 const instant: Transition = { duration: 0 };
 
 /*
  * Enters with a spring pop and a short blur (max 8px, only while it moves).
+ * `large` leaves the blur out: over something as big as the screen it drops frames.
  * With reduced motion it appears at once.
  */
 export function Reveal({
   children,
   className,
   delay = 0,
+  large = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  large?: boolean;
 }) {
   const reduce = useReducedMotion();
 
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 16, scale: 0.97, filter: "blur(8px)" }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      initial={{ opacity: 0, y: 16, scale: 0.97, filter: large ? "none" : "blur(8px)" }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, ...(large ? null : sharp) }}
       viewport={{ once: true, margin: "-40px" }}
       transition={
         reduce
@@ -54,7 +57,7 @@ export function StreamedWords({ text }: { text: string }) {
       key={`${word}-${index}`}
       className="inline-block"
       initial={{ opacity: 0, y: 8, filter: "blur(8px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      animate={{ opacity: 1, y: 0, ...sharp }}
       transition={reduce ? instant : { duration: 0.45, ease: "easeOut", delay: 0.15 + index * 0.07 }}
     >
       {word}
