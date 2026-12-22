@@ -54,9 +54,9 @@
   --sidebar-border: #dcdce3;
   --sidebar-ring: #d93a10;
 
-  /* Shadow for notched surfaces. drop-shadow follows the cut-out shape; box-shadow would not. */
-  --notch-shadow: drop-shadow(0 1px 1px rgb(17 17 19 / 0.05)) drop-shadow(0 8px 14px rgb(17 17 19 / 0.07))
-    drop-shadow(0 24px 32px rgb(17 17 19 / 0.08));
+  /* Shadow for notched surfaces. See .notched-surface for how it follows the cut-out shape. */
+  --notch-shadow: 0 1px 2px rgb(17 17 19 / 0.05), 0 8px 28px rgb(17 17 19 / 0.07),
+    0 24px 64px rgb(17 17 19 / 0.08);
 }
 
 /*
@@ -147,10 +147,20 @@
   /*
    * Notched surface: a card with its top-right corner cut out, where a
    * button or an avatar sits. Used through the <Notched> component.
-   *   .notched-surface ........... carries the shadow (drop-shadow follows the shape)
    *   .notched-surface::before ... the clipped background
+   *   .notched-surface, ::after .. the shadow, cast by two boxes hidden behind it
    * Content sits outside the clipped layer, so focus rings are never cut.
    * Browsers without clip-path: shape() get a plain rounded card.
+   *
+   * Why two boxes and not filter: drop-shadow(): the filter follows any outline, but the
+   * browser recalculates it on every frame of whatever moves on top of the card. On a weak
+   * GPU that took a streaming message down to 4 frames per second.
+   *
+   *   +---------+        ::after: left of the notch
+   *   |         | notch
+   *   +---------+-----+
+   *   |               |  .notched-surface: everything below it
+   *   +---------------+
    */
   .notched {
     --notch-r: 24px; /* corner radius */
@@ -164,7 +174,8 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    filter: var(--notch-shadow);
+    border-radius: var(--notch-r);
+    box-shadow: var(--notch-shadow);
   }
   .notched-surface::before {
     content: "";
@@ -174,7 +185,21 @@
     border-radius: var(--notch-r);
   }
   @supports (clip-path: shape(from 0 0, line to 100% 100%)) {
+    .notched-surface {
+      top: var(--notch-n);
+    }
+    .notched-surface::after {
+      content: "";
+      position: absolute;
+      /* They overlap by one radius, so the rounded corners where they meet leave no gap. */
+      inset: calc(-1 * var(--notch-n)) var(--notch-n) calc(100% - var(--notch-r)) 0;
+      z-index: -1;
+      /* All corners equal: browsers have a fast path for the shadow of an even rounded box. */
+      border-radius: var(--notch-r);
+      box-shadow: var(--notch-shadow);
+    }
     .notched-surface::before {
+      top: calc(-1 * var(--notch-n));
       border-radius: 0;
       clip-path: shape(
         from 0 var(--notch-r),
