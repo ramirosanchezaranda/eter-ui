@@ -35,6 +35,14 @@ export const Empty: Story = {
 
 export const WithText: Story = { args: { initialValue: "Summarize this thread in three bullets." } };
 
+export const Submitted: Story = {
+  args: { status: "submitted" },
+  play: async ({ canvasElement }) => {
+    // The live drop takes the grip's place while the model works.
+    await expect(canvasElement.querySelector("form svg[aria-hidden]")).not.toBeNull();
+  },
+};
+
 export const Streaming: Story = {
   args: { status: "streaming" },
   play: async ({ canvas, args }) => {

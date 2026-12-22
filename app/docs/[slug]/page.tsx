@@ -33,7 +33,7 @@ export default async function DocPage({ params }: PageProps<"/docs/[slug]">) {
   const sourcePath = doc.component ? "lib/docs.ts" : `content/guides/${slug}.tsx`;
 
   return (
-    <Reveal key={doc.slug}>
+    <Reveal key={doc.slug} large>
       <Notched as="article" className="px-5 py-8 [--notch-n:60px] md:px-10 md:py-12 md:[--notch-n:72px]">
         <PressLink
           href={`${site.repo}/blob/main/${sourcePath}`}

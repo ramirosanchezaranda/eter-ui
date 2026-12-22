@@ -1,4 +1,4 @@
-import type { Transition } from "motion/react";
+import type { TargetAndTransition, Transition } from "motion/react";
 
 // The four spring presets every eter-ui component uses (see Principles → Motion).
 export const springs = {
@@ -14,3 +14,10 @@ export const reveal = {
   duration: 0.8,
   ease: [0.23, 1, 0.75, 1],
 } satisfies Transition;
+
+// Where a blur-in ends. blur(0px) looks sharp but it's still a filter, and the browser runs it
+// again on every frame of whatever moves inside. So it comes off when the animation is over.
+export const sharp = {
+  filter: "blur(0px)",
+  transitionEnd: { filter: "none" },
+} satisfies TargetAndTransition;

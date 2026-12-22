@@ -120,6 +120,7 @@ const [input, setInput] = useState("");
       ],
       motion: [
         "The hole opens with the Soft spring; the button follows with Snappy.",
+        "While the model works, the live drop takes the grip's place: thinking while it waits, pulsing while it writes.",
         "Stretching the grip follows your finger with rubber-band resistance, then springs back (Elastic).",
         "The field grows with the text, up to a limit, then scrolls.",
       ],
@@ -138,29 +139,88 @@ const [input, setInput] = useState("");
   {
     slug: "thinking",
     title: "Thinking",
-    description: "Shows that the model is reasoning, and lets people open the reasoning.",
+    description: "Shows the model reasoning as a trail of thoughts, then folds it into one line.",
     section: "Components",
     component: {
-      status: "planned",
-      usage: `<Thinking state={state} duration={seconds}>
-  {reasoning}
-</Thinking>`,
+      status: "in-progress",
+      usage: `<Thinking
+  status={isReasoning ? "thinking" : "done"}
+  thoughts={reasoningParts}
+  duration={seconds} // optional: it counts on its own
+/>`,
       states: [
-        "Thinking: a breathing drop while the model works.",
-        "Done: \"Thought for 4s\".",
-        "Collapsed and expanded.",
+        "Thinking: the drop thinks in the notch, \"Thinking\" shimmers in silver and the seconds roll.",
+        "Each new thought arrives sharp; the last three stay, older ones rise, shrink and blur away.",
+        "Done: the trail folds into the notch, the drop becomes eterCore's sparkle ✦, and one line remains: \"Thought for 4s\".",
+        "Open: the full reasoning, behind that line.",
       ],
       motion: [
-        "Enters with a spring pop.",
-        "The drop breathes in a slow loop; the loop stops with reduced motion.",
+        "New thoughts rise from a light blur (Soft spring); older ones step back in opacity, scale and blur.",
+        "The fold: the trail shrinks up and to the right into the notch while the card's height springs down.",
+        "Seconds roll like a counter.",
       ],
       gesture: {
-        name: "Pull the tab down to open the reasoning.",
-        alternative: "The tab is a button: click it, or press Enter or Space.",
+        name: "Pull the \"Thought for\" line down to open the reasoning, up to close it.",
+        alternative: "The line is a button: tap it, or press Enter or Space.",
       },
       accessibility: [
-        "The trigger uses aria-expanded and aria-controls.",
-        "While thinking, the status is announced once, not on every frame.",
+        "The moving trail is hidden from screen readers; a status says \"Thinking\", then \"Thought for 4 seconds\".",
+        "The line uses aria-expanded and aria-controls.",
+        "With reduced motion: no blur, no fold, no counter roll.",
+      ],
+    },
+  },
+  {
+    slug: "steps",
+    title: "Steps",
+    description: "An agent's steps on a rail. Each finished step sends a drop down to the next one.",
+    section: "Components",
+    component: {
+      status: "in-progress",
+      usage: `<Steps
+  steps={[
+    { label: "Draft the schema", status: "done" },
+    { label: "Write the migration", status: "active" },
+    { label: "Seed sample data", status: "pending" },
+  ]}
+/>`,
+      states: ["Done, active (the node breathes) and pending (hollow, muted)."],
+      motion: [
+        "The rail is a contour line, like the ones in eterCore's logo.",
+        "When a step completes, its node spills a ring of orange.",
+        "A drop runs down the line to the next step, filling it with orange on the way (eterCore's reveal curve).",
+      ],
+      accessibility: [
+        "Status is in the text, not only in color: each step says done, in progress or pending.",
+        "The active step has aria-current=\"step\".",
+        "With reduced motion: no spill, no traveling drop, no breathing.",
+      ],
+    },
+  },
+  {
+    slug: "tool-call",
+    title: "Tool Call",
+    description: "A tool call that starts as a pill and stretches into a card when results arrive.",
+    section: "Components",
+    component: {
+      status: "in-progress",
+      usage: `<ToolCall
+  status={part.state === "output-available" ? "done" : "running"}
+  label="Searching the web"
+  summary="Found 3 sources"
+>
+  <SourceList sources={part.output} />
+</ToolCall>`,
+      states: ["Running: a pill with the drop thinking and the label in silver.", "Done: a card with the result.", "Error: the pill shakes and says why."],
+      motion: [
+        "The pill's shape and size spring into a card (Soft).",
+        "The result is uncovered with eterCore's reveal wipe.",
+        "A failure shakes once, like a short no.",
+      ],
+      accessibility: [
+        "A status announces what's happening, the summary when done, and the failure.",
+        "Failure is in the text and an icon, not only in color.",
+        "With reduced motion: no morph, no wipe, no shake.",
       ],
     },
   },
