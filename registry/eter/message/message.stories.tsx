@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useEffect, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { Conversation, Message } from "./message";
+import { Versions } from "./versions";
 
 const answer =
   "Start the dev server with npm run dev, then open localhost:3000. Edit app/page.tsx and the page reloads by itself. When you are ready, run npm run build to check the production build.";
@@ -87,4 +88,39 @@ function StreamingDemo() {
 
 export const Streaming: Story = {
   render: () => <StreamingDemo />,
+};
+
+export const StreamingKeepsTheNotchEmpty: Story = {
+  args: { streaming: true },
+  play: async ({ canvas, canvasElement }) => {
+    // The drop is the cursor at the end of the text; the button arrives when streaming ends.
+    await expect(canvas.queryByRole("button")).toBeNull();
+    await expect(canvasElement.querySelector("p span[aria-hidden]")).not.toBeNull();
+  },
+};
+
+const regenerated = [
+  "Run npm run dev and open localhost:3000.",
+  "Start the dev server with npm run dev. Then open localhost:3000 in your browser.",
+  "Use npm run dev. The app runs at localhost:3000 and reloads when you edit a file.",
+];
+
+export const WithVersions: Story = {
+  render: () => (
+    <Versions>
+      {regenerated.map((text) => (
+        <Message key={text} role="assistant">
+          {text}
+        </Message>
+      ))}
+    </Versions>
+  ),
+  play: async ({ canvas }) => {
+    // Starts on the newest version.
+    await expect(canvas.getByText("3/3")).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "Next version" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Previous version" }));
+    await expect(await canvas.findByText(regenerated[1])).toBeVisible();
+    await expect(canvas.getByText("Version 2 of 3")).toHaveAttribute("role", "status");
+  },
 };
