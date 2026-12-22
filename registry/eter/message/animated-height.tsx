@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { springs } from "@/registry/eter/springs/springs";
 
 /* Springs its height to fit the content, so switching levels doesn't jump. */
-export function AnimatedHeight({ children }: { children: ReactNode }) {
+/** `immediate` follows the content without a spring, e.g. while text streams in. */
+export function AnimatedHeight({ children, immediate = false }: { children: ReactNode; immediate?: boolean }) {
   const reduce = useReducedMotion();
   const inner = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState<number | "auto">("auto");
@@ -21,7 +22,7 @@ export function AnimatedHeight({ children }: { children: ReactNode }) {
   return (
     <motion.div
       animate={{ height }}
-      transition={reduce ? { duration: 0 } : springs.soft}
+      transition={reduce || immediate ? { duration: 0 } : springs.soft}
       className="overflow-hidden"
     >
       {/* flow-root keeps children's margins inside, so the measured height is the real one. */}

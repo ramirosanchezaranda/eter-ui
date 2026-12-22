@@ -156,7 +156,7 @@ function AssistantMessage({
           </>
         ) : null}
 
-        <AnimatedHeight>
+        <AnimatedHeight immediate={streaming}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.div
               key={level}
