@@ -1,6 +1,6 @@
 "use client";
 
-import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion } from "motion/react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "motion/react";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,9 @@ import { reveal, springs } from "@/registry/eter/springs/springs";
 
 export type StepStatus = "done" | "active" | "pending";
 export type Step = { label: string; detail?: string; status: StepStatus };
+
+const TRAVEL = 0.9; // seconds the drop takes to run down to the next step
+const LANDING = TRAVEL * 0.6; // by then the reveal curve has covered 94% of the way
 
 const STATUS_TEXT: Record<StepStatus, string> = { done: "done", active: "in progress", pending: "pending" };
 
@@ -23,6 +26,7 @@ export function Steps({ steps, className }: { steps: Step[]; className?: string 
         <StepItem
           key={step.label}
           step={step}
+          first={index === 0}
           last={index === steps.length - 1}
           next={steps[index + 1]?.status}
         />
@@ -31,11 +35,13 @@ export function Steps({ steps, className }: { steps: Step[]; className?: string 
   );
 }
 
-function StepItem({ step, last, next }: { step: Step; last: boolean; next?: StepStatus }) {
+type StepItemProps = { step: Step; first: boolean; last: boolean; next?: StepStatus };
+
+function StepItem({ step, first, last, next }: StepItemProps) {
   const reduce = useReducedMotion() ?? false;
   const ref = useRef<HTMLLIElement>(null);
   const height = useHeight(ref);
-  // Did this step just finish? Then it spills, and its segment fills with a traveling drop.
+  // Did this step just finish? Then its node spills.
   const previous = useRef(step.status);
   const [justDone, setJustDone] = useState(false);
   useEffect(() => {
@@ -52,10 +58,13 @@ function StepItem({ step, last, next }: { step: Step; last: boolean; next?: Step
       className="relative m-0 flex gap-3 pb-5 last:pb-0"
     >
       <div className="relative flex w-4 shrink-0 justify-center pt-1">
-        <Node status={step.status} spill={justDone && !reduce} />
-        {!last && height > 0 ? (
-          <Segment height={height} filled={filled} animateFill={justDone && !reduce} />
-        ) : null}
+        {/* A step lights up when the drop lands on it, not when the drop leaves. */}
+        <Node
+          status={step.status}
+          spill={justDone && !reduce}
+          delay={step.status === "active" && !first ? LANDING : 0}
+        />
+        {!last && height > 0 ? <Segment height={height} filled={filled} /> : null}
       </div>
       <div className="flex flex-col gap-0.5">
         <span
@@ -74,8 +83,9 @@ function StepItem({ step, last, next }: { step: Step; last: boolean; next?: Step
   );
 }
 
-function Node({ status, spill }: { status: StepStatus; spill: boolean }) {
+function Node({ status, spill, delay }: { status: StepStatus; spill: boolean; delay: number }) {
   const reduce = useReducedMotion();
+  const color = { duration: 0.2, delay };
   return (
     <span className="relative z-10 grid size-4 place-items-center">
       {spill ? (
@@ -97,11 +107,16 @@ function Node({ status, spill }: { status: StepStatus; spill: boolean }) {
           borderColor: status === "pending" ? "var(--border)" : "var(--brand)",
         }}
         transition={
-          status === "active" && !reduce
-            ? { scale: { duration: 2.4, repeat: Infinity, ease: "easeInOut" } }
-            : reduce
-              ? { duration: 0 }
-              : springs.snappy
+          reduce
+            ? { duration: 0 }
+            : {
+                scale:
+                  status === "active"
+                    ? { duration: 2.4, repeat: Infinity, ease: "easeInOut", delay }
+                    : springs.snappy,
+                backgroundColor: color,
+                borderColor: color,
+              }
         }
         className="grid size-4 place-items-center rounded-full border-2 text-brand-foreground"
       >
@@ -112,9 +127,12 @@ function Node({ status, spill }: { status: StepStatus; spill: boolean }) {
 }
 
 /* The contour line from this node down to the next one. */
-function Segment({ height, filled, animateFill }: { height: number; filled: boolean; animateFill: boolean }) {
+function Segment({ height, filled }: { height: number; filled: boolean }) {
+  const reduce = useReducedMotion();
   const path = useRef<SVGPathElement>(null);
-  const progress = useMotionValue(filled && !animateFill ? 1 : 0);
+  const progress = useMotionValue(filled ? 1 : 0);
+  // An empty line still paints its round cap as a dot, so hide it until it has some length.
+  const opacity = useTransform(progress, (value) => (value > 0 ? 1 : 0));
   const [drop, setDrop] = useState<{ x: number; y: number } | null>(null);
 
   // A gentle wave, like eterCore's contour lines: out to one side, back, and down to the next node.
@@ -122,18 +140,18 @@ function Segment({ height, filled, animateFill }: { height: number; filled: bool
   const length = height - top + 4; // reaches the next node's top
   const d = `M8 ${top} C 2 ${top + length * 0.35}, 14 ${top + length * 0.65}, 8 ${top + length}`;
 
+  // Only a change after mounting sends a drop; a step that starts done is just orange.
+  const previous = useRef(filled);
   useEffect(() => {
-    if (!filled) {
-      progress.set(0);
+    if (previous.current === filled) return;
+    previous.current = filled;
+    if (!filled || reduce) {
+      progress.set(filled ? 1 : 0);
       return;
     }
-    if (!animateFill) {
-      progress.set(1);
-      return;
-    }
-    const controls = animate(progress, 1, { ...reveal, duration: 0.9 });
-    return () => controls.stop();
-  }, [filled, animateFill, progress]);
+    const controls = animate(progress, 1, { ...reveal, duration: TRAVEL });
+    return () => controls.complete();
+  }, [filled, reduce, progress]);
 
   // The drop rides the leading edge of the orange.
   useMotionValueEvent(progress, "change", (value) => {
@@ -159,7 +177,7 @@ function Segment({ height, filled, animateFill }: { height: number; filled: bool
         stroke="var(--brand)"
         strokeWidth="2"
         strokeLinecap="round"
-        style={{ pathLength: progress }}
+        style={{ pathLength: progress, opacity }}
       />
       {drop ? <circle cx={drop.x} cy={drop.y} r="4.5" fill="var(--brand)" /> : null}
     </svg>
