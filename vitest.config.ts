@@ -26,6 +26,24 @@ export default defineConfig({
           },
         },
       },
+      {
+        // Stories run with reduced motion, so they can't tell whether an animation runs.
+        // These few tests keep motion on and check that things really move.
+        resolve: { alias: { "@": import.meta.dirname } },
+        test: {
+          name: "motion",
+          include: ["registry/**/*.motion.test.tsx"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({
+              launchOptions: { executablePath: process.env.CHROME_PATH },
+              contextOptions: { reducedMotion: "no-preference" },
+            }),
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
     ],
   },
 });
