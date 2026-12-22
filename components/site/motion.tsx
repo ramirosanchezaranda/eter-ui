@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useReducedMotion, type Transition } from "motion/react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { sharp, springs } from "@/registry/eter/springs/springs";
 
 const instant: Transition = { duration: 0 };
@@ -27,7 +28,8 @@ export function Reveal({
 
   return (
     <motion.div
-      className={className}
+      // isolate: each block paints over the shadow of the one before it, not under it.
+      className={cn("isolate", className)}
       initial={{ opacity: 0, y: 16, scale: 0.97, filter: large ? "none" : "blur(8px)" }}
       whileInView={{ opacity: 1, y: 0, scale: 1, ...(large ? null : sharp) }}
       viewport={{ once: true, margin: "-40px" }}

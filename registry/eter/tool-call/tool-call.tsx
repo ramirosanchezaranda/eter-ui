@@ -51,8 +51,9 @@ export function ToolCall({ status, label, summary, error, children, className }:
           ? { duration: 0 }
           : { layout: springs.soft, borderRadius: springs.soft, x: { duration: 0.45, ease: "easeOut" } }
       }
+      // isolate: the call paints over the shadow of the card above it, not under it.
       className={cn(
-        "flex flex-col overflow-hidden shadow-sm",
+        "isolate flex flex-col overflow-hidden shadow-sm",
         card ? "w-full bg-card" : "w-fit",
         // The red text is the destructive token darkened to 75%: 5.5:1 on its tinted background.
         status === "error"

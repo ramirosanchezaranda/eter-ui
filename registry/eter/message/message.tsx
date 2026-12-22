@@ -58,7 +58,7 @@ function UserMessage({ children, className }: MessageProps) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={reduce ? { duration: 0 } : springs.snappy}
       className={cn(
-        "max-w-[80%] self-end rounded-3xl rounded-br-lg bg-primary px-5 py-3 text-[15px] leading-6 text-primary-foreground shadow-sm",
+        "isolate max-w-[80%] self-end rounded-3xl rounded-br-lg bg-primary px-5 py-3 text-[15px] leading-6 text-primary-foreground shadow-sm",
         className,
       )}
     >
@@ -126,7 +126,8 @@ function AssistantMessage({
       initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(8px)" }}
       animate={{ opacity: 1, y: 0, scale: 1, ...sharp }}
       transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
-      className={cn("max-w-[92%] self-start", className)}
+      // isolate: a message paints over the shadow of the one before it, not under it.
+      className={cn("isolate max-w-[92%] self-start", className)}
     >
       <Surface
         notched={hasLevels}
