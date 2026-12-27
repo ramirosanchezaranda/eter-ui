@@ -15,12 +15,16 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "^4.0.127",
+    "@ai-sdk/react": "^4.0.214",
+    "ai": "^7.1.18",
     "cn": "^0.5.2",
     "lucide-react": "^1.94.0",
     "motion": "^15.0.3",
     "next": "16.4.6",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^11.0.7",

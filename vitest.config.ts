@@ -33,8 +33,11 @@ const stories = (theme: "light" | "dark"): TestProjectConfiguration => ({
 export default defineConfig({
   test: {
     projects: [
-      // registry.json against the code.
-      { test: { name: "registry", include: ["registry.test.ts"] } },
+      // Without a browser: registry.json against the code, and the demo's API.
+      {
+        resolve: { alias: { "@": import.meta.dirname } },
+        test: { name: "node", include: ["*.test.ts", "app/**/*.test.ts"] },
+      },
       stories("light"),
       stories("dark"),
       {
@@ -42,8 +45,20 @@ export default defineConfig({
         // These few tests keep motion on and check that things really move.
         plugins: [tailwindcss()],
         resolve: { alias: { "@": import.meta.dirname } },
+        define: { "process.env": {} }, // Next replaces it when it builds; Vite doesn't
         // Prepared before the tests start. Found halfway, Vite reloads and there are two copies of React.
-        optimizeDeps: { include: ["react-dom/client", "react-dom/server", "motion/react", "lucide-react"] },
+        optimizeDeps: {
+          include: [
+            "react-dom/client",
+            "react-dom/server",
+            "motion/react",
+            "lucide-react",
+            "ai",
+            "@ai-sdk/react",
+            "@ai-sdk/anthropic",
+            "zod",
+          ],
+        },
         test: {
           name: "motion",
           include: ["{components,registry}/**/*.motion.test.tsx"],
