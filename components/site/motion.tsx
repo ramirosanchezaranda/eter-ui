@@ -81,8 +81,14 @@ export function PressLink({
   children: ReactNode;
 }) {
   const reduce = useReducedMotion();
-  const press = reduce ? {} : { whileHover: { scale: 1.06 }, whileTap: { scale: 0.92 } };
-  const props = { className, transition: springs.snappy, ...press };
+  const props = {
+    className,
+    transition: springs.snappy,
+    // Set even with reduced motion: Motion adds a tabindex for them, and the first render in the
+    // browser has to match the HTML from the server.
+    whileHover: { scale: reduce ? 1 : 1.06 },
+    whileTap: { scale: reduce ? 1 : 0.92 },
+  };
 
   return href.startsWith("/") ? (
     <MotionLink href={href} {...props}>

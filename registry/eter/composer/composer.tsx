@@ -208,7 +208,7 @@ export function Composer({
               onClick={onStop}
               initial={{ scale: 0.6 }}
               animate={{ scale: 1 }}
-              whileTap={reduce ? undefined : { scale: 0.88 }}
+              whileTap={{ scale: reduce ? 1 : 0.88 }}
               transition={spring}
               className="relative grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm"
             >
@@ -222,7 +222,7 @@ export function Composer({
               disabled={!hasText || busy}
               initial={false}
               animate={{ scale: hasText ? 1 : 0.75 }}
-              whileTap={reduce || !hasText ? undefined : { scale: 0.88 }}
+              whileTap={hasText ? { scale: reduce ? 1 : 0.88 } : undefined}
               transition={{ ...spring, delay: hasText && !reduce ? 0.05 : 0 }}
               className="relative grid size-10 place-items-center rounded-full bg-brand text-brand-foreground shadow-brand transition-opacity disabled:opacity-40 disabled:shadow-none"
             >

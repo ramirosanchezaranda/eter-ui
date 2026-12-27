@@ -11,9 +11,9 @@ export function StreamedText({ text, cursorId }: { text: string; cursorId: strin
       {text.split(" ").map((word, index) => (
         <motion.span
           key={index}
-          initial={reduce ? false : { opacity: 0, filter: "blur(6px)" }}
+          initial={{ opacity: 0, filter: "blur(6px)" }}
           animate={{ opacity: 1, ...sharp }}
-          transition={{ duration: 0.3, ease: "easeOut" }}
+          transition={{ duration: reduce ? 0 : 0.3, ease: "easeOut" }}
         >
           {index > 0 ? " " : ""}
           {word}

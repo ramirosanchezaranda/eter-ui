@@ -145,7 +145,7 @@ function AssistantMessage({
               <motion.button
                 type="button"
                 onClick={() => changeLevel(next)}
-                whileTap={reduce ? undefined : { scale: 0.88 }}
+                whileTap={{ scale: reduce ? 1 : 0.88 }}
                 transition={springs.snappy}
                 className="absolute top-1 right-1 grid size-10 place-items-center text-brand-foreground"
               >
@@ -157,7 +157,7 @@ function AssistantMessage({
                   className="absolute inset-0 bg-brand shadow-brand"
                 />
                 <motion.span
-                  initial={reduce ? false : { opacity: 0, scale: 0.5 }}
+                  initial={{ opacity: 0, scale: 0.5 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={reduce ? { duration: 0 } : { ...springs.snappy, delay: 0.3 }}
                   className="relative"

@@ -112,7 +112,7 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
                   <motion.li
                     key={thoughts.length - age}
                     layout={!reduce}
-                    initial={reduce ? false : { opacity: 0, y: 14, filter: "blur(6px)" }}
+                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     // Older thoughts step back with scale and blur; the list's mask fades them out.
                     // Their text keeps its color: the full reasoning is readable once it's done.
                     animate={{
