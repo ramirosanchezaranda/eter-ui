@@ -92,6 +92,36 @@ export const docs: Doc[] = [
     },
   },
   {
+    slug: "message-actions",
+    title: "Message Actions",
+    description: "What you can do with an answer: one drop that splits into several.",
+    section: "Components",
+    component: {
+      status: "in-progress",
+      usage: `<MessageActions
+  actions={[
+    { label: "Copy", icon: Copy, onSelect: copy, done: "Copied" },
+    { label: "Try again", icon: RotateCcw, onSelect: regenerate },
+  ]}
+/>`,
+      states: [
+        "Together: one drop, so a long conversation stays quiet.",
+        "Split: one drop per action.",
+        "Done: a check takes the icon's place for a moment.",
+      ],
+      motion: [
+        "The drops come out one from another, joined by a neck that thins until it breaks (Drop, the bounciest spring).",
+        "They touch again as they bounce back, like water.",
+        "Gathering has no bounce: past the button they would come out on the other side.",
+      ],
+      accessibility: [
+        "The button uses aria-expanded; while the drops are together they can't be reached.",
+        "Escape gathers them and gives the focus back to the button.",
+        "Icons have a text label and a tooltip, and results are announced: \"Copied\".",
+      ],
+    },
+  },
+  {
     slug: "composer",
     title: "Composer",
     description: "The input where people write to the model, with send and stop.",

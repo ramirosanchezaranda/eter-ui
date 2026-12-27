@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { CodeBlock } from "./code-block";
 import { ApprovalCardPreview } from "./previews/approval-card-preview";
 import { ComposerPreview } from "./previews/composer-preview";
+import { MessageActionsPreview } from "./previews/message-actions-preview";
 import { MessagePreview } from "./previews/message-preview";
 import { SourcesPreview } from "./previews/sources-preview";
 import { StepsPreview } from "./previews/steps-preview";
@@ -12,6 +13,7 @@ import { ToolCallPreview } from "./previews/tool-call-preview";
 
 const previews: Partial<Record<string, ComponentType>> = {
   message: MessagePreview,
+  "message-actions": MessageActionsPreview,
   composer: ComposerPreview,
   thinking: ThinkingPreview,
   steps: StepsPreview,
