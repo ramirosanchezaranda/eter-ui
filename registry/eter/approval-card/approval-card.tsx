@@ -64,6 +64,8 @@ export function ApprovalCard({
   const isPresent = useIsPresent();
   const status = (isPresent ? controlledStatus : undefined) ?? decision ?? "pending";
   const pending = status === "pending";
+  // Only a card that was waiting when it mounted has a drop to send to the notch.
+  const [wasWaiting] = useState(pending);
 
   function decide(next: "approved" | "rejected") {
     if (!pending) return;
@@ -87,7 +89,7 @@ export function ApprovalCard({
         <motion.span
           aria-hidden
           style={{ opacity: rejectHint }}
-          className="absolute inset-y-0 right-3 my-auto flex h-10 items-center gap-1.5 rounded-full bg-destructive/10 px-4 text-sm font-medium text-[color-mix(in_oklab,var(--destructive)_75%,black)]"
+          className="absolute inset-y-0 right-3 my-auto flex h-10 items-center gap-1.5 rounded-full bg-destructive/10 px-4 text-sm font-medium text-[color-mix(in_oklab,var(--destructive)_75%,var(--foreground))]"
         >
           <X className="size-4" /> Reject
         </motion.span>
@@ -129,7 +131,7 @@ export function ApprovalCard({
         >
           <div aria-hidden className="absolute top-1 right-1 grid size-10 place-items-center">
             {pending ? <span className="size-4 rounded-full border-2 border-muted-foreground/30" /> : null}
-            {status === "approved" ? <LandingDrop dropId={`${id}-drop`} reduce={reduce} /> : null}
+            {status === "approved" ? <LandingDrop dropId={`${id}-drop`} flies={wasWaiting && !reduce} /> : null}
             {status === "rejected" ? (
               <motion.span
                 initial={{ scale: 0 }}
@@ -191,7 +193,7 @@ export function ApprovalCard({
               <button
                 type="button"
                 onClick={() => decide("rejected")}
-                className="h-10 rounded-full px-3 text-sm font-medium text-[color-mix(in_oklab,var(--destructive)_75%,black)] transition-colors hover:bg-destructive/10"
+                className="h-10 rounded-full px-3 text-sm font-medium text-[color-mix(in_oklab,var(--destructive)_75%,var(--foreground))] transition-colors hover:bg-destructive/10"
               >
                 Reject
               </button>
@@ -210,10 +212,10 @@ export function ApprovalCard({
 }
 
 /* The same drop, now in the notch: it flies here from the track and becomes the sparkle. */
-function LandingDrop({ dropId, reduce }: { dropId: string; reduce: boolean }) {
-  const [landed, setLanded] = useState(false);
+function LandingDrop({ dropId, flies }: { dropId: string; flies: boolean }) {
+  const [landed, setLanded] = useState(!flies);
 
-  return landed || reduce ? (
+  return landed ? (
     <LiveDrop state="done" className="size-10" />
   ) : (
     <motion.span

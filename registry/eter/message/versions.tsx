@@ -171,7 +171,8 @@ export function Versions({
                 transition={reduce ? { duration: 0 } : springs.snappy}
                 style={{ width: item === index ? activeDotWidth : 6 }}
                 // Not in style: next to a motion value its order can change between server and browser.
-                initial={{ borderRadius: 999 }}
+                initial={false}
+                animate={{ borderRadius: 999 }}
                 className={cn("h-1.5", item === index ? "bg-brand" : "bg-border")}
               />
             ))}

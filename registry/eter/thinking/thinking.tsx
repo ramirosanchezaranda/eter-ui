@@ -35,7 +35,7 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
 
   return (
     <Notched
-      as="section"
+      role="group"
       aria-label="Reasoning"
       className={cn("rounded-3xl px-5 pt-3 pb-3 [--notch-n:44px] [--notch-r:16px]", className)}
     >
@@ -64,9 +64,9 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
             setOpen((value) => !value);
           }}
           // Pull the line down to open it, up to close it.
-          drag={reduce ? false : "y"}
+          drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={0.35}
+          dragElastic={reduce ? 0 : 0.35} // the pull still works, the line just doesn't follow
           dragSnapToOrigin
           onDragEnd={(_, info) => {
             if (info.offset.y > PULL_TO_TOGGLE && !open) {
@@ -117,9 +117,9 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
                     // Their text keeps its color: the full reasoning is readable once it's done.
                     animate={{
                       opacity: 1,
-                      scale: reduce ? 1 : 1 - age * 0.03,
+                      scale: 1 - age * 0.03,
                       y: 0,
-                      ...(reduce || age === 0 ? sharp : { filter: `blur(${age * 1.5}px)` }),
+                      ...(age === 0 ? sharp : { filter: `blur(${age * 1.5}px)` }),
                     }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14, filter: "blur(6px)" }}
                     transition={reduce ? { duration: 0 } : springs.soft}

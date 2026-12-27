@@ -9,6 +9,7 @@ import { playwright } from "@vitest/browser-playwright";
 export default defineConfig({
   test: {
     projects: [
+      { test: { name: "registry", include: ["registry.test.ts"] } },
       {
         extends: true,
         plugins: [storybookTest({ configDir: path.join(import.meta.dirname, ".storybook") })],
@@ -32,6 +33,8 @@ export default defineConfig({
         // These few tests keep motion on and check that things really move.
         plugins: [tailwindcss()],
         resolve: { alias: { "@": import.meta.dirname } },
+        // Prepared before the tests start. Found halfway, Vite reloads and there are two copies of React.
+        optimizeDeps: { include: ["react-dom/client", "react-dom/server", "motion/react", "lucide-react"] },
         test: {
           name: "motion",
           include: ["{components,registry}/**/*.motion.test.tsx"],

@@ -53,7 +53,10 @@ export default function Principles() {
 
       <h2 id="blur">Blur</h2>
       <ol>
-        <li>Eight pixels at most, only while something animates, and only on small things. A section or a whole card enters without it.</li>
+        <li>
+          Eight pixels at most, only while something animates, and only on small things: a word, a chip, a
+          message. A page or a section enters without it.
+        </li>
         <li>
           When the animation ends the filter comes off. <code>blur(0px)</code> looks like nothing, but the
           browser still runs it on every frame. End on <code>sharp</code>, which removes it.
@@ -71,8 +74,8 @@ export default function Principles() {
 
       <h2 id="reduced-motion">Reduced motion</h2>
       <p>
-        When the system asks for reduced motion, springs jump to their final state, blur is removed and
-        loops stop. Nothing depends on the animation to make sense.
+        When the system asks for reduced motion, springs jump to their final state, nothing blurs in or
+        out, and loops stop. Nothing depends on the animation to make sense.
       </p>
     </>
   );

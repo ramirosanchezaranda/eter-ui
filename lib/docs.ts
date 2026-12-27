@@ -199,7 +199,7 @@ const [input, setInput] = useState("");
       accessibility: [
         "The moving trail is hidden from screen readers; a status says \"Thinking\", then \"Thought for 4 seconds\".",
         "The line uses aria-expanded and aria-controls.",
-        "With reduced motion: no blur, no fold, no counter roll.",
+        "With reduced motion: thoughts change in place, with no fold and no counter roll.",
       ],
     },
   },

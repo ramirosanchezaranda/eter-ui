@@ -32,7 +32,7 @@ type Story = StoryObj<typeof meta>;
 export const Loading: Story = {
   args: { items: [], loading: true },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole("region", { name: "Sources" })).toHaveAttribute("aria-busy", "true");
+    await expect(canvas.getByRole("group", { name: "Sources" })).toHaveAttribute("aria-busy", "true");
     await expect(canvas.getByRole("status")).toHaveTextContent("Finding sources");
   },
 };

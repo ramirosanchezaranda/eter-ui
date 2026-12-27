@@ -93,7 +93,7 @@ export function SourceItem({ source, number, dropId, open, pinned, reduce, onPin
         reduce ? { duration: 0 } : { ...springs.soft, delay: (number - 1) * 0.05, layout: springs.soft }
       }
       style={{ borderRadius: 18 }}
-      className={cn("relative m-0 flex items-center bg-card shadow-xs", stretching && "z-10")}
+      className={cn("relative m-0 flex items-center bg-card shadow-sm", stretching && "z-10")}
     >
       <a
         href={source.url}

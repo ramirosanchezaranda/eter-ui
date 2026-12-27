@@ -34,12 +34,12 @@ export function LiveDrop({ state = "idle", level, label, className }: LiveDropPr
   const reduce = useReducedMotion() ?? false;
 
   // Speaking with a real level: the scale follows it through a spring.
-  const levelSpring = useSpring(level ?? 0, springs.snappy);
+  const levelSpring = useSpring(0, springs.snappy); // it starts at rest and grows into the first level
   useEffect(() => {
     levelSpring.set(level ?? 0);
   }, [level, levelSpring]);
-  const levelScale = useTransform(levelSpring, (value) => 1 + Math.min(Math.max(value, 0), 1) * 0.35);
-  const followsLevel = state === "speaking" && level !== undefined && !reduce;
+  const levelScale = useTransform(levelSpring, (value) => (reduce ? 1 : 1 + Math.min(Math.max(value, 0), 1) * 0.35));
+  const followsLevel = state === "speaking" && level !== undefined;
 
   const body = reduce
     ? { animate: { scale: 1, scaleX: 1, scaleY: 1, rotate: 0 }, transition: { duration: 0 } }
@@ -54,7 +54,7 @@ export function LiveDrop({ state = "idle", level, label, className }: LiveDropPr
       // While it loops it gets a layer of its own, so it doesn't repaint the card under it.
       className={cn("size-6 overflow-visible", state !== "done" && "will-change-transform", className)}
     >
-      {state === "listening" && !reduce
+      {state === "listening"
         ? [0, 1].map((ring) => (
             <motion.circle
               key={ring}
@@ -66,8 +66,14 @@ export function LiveDrop({ state = "idle", level, label, className }: LiveDropPr
               strokeWidth="3"
               style={{ transformBox: "fill-box", transformOrigin: "center" }}
               initial={{ scale: 1, opacity: 0.7 }}
-              animate={{ scale: 2.4, opacity: 0 }}
-              transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut", delay: ring * 0.9 }}
+              // With reduced motion they only disappear. They're still in the HTML, because the
+              // server renders it without knowing what each person prefers.
+              animate={{ scale: reduce ? 1 : 2.4, opacity: 0 }}
+              transition={
+                reduce
+                  ? { duration: 0 }
+                  : { duration: 1.8, repeat: Infinity, ease: "easeOut", delay: ring * 0.9 }
+              }
             />
           ))
         : null}

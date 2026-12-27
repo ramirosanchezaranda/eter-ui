@@ -64,7 +64,7 @@ export function Sources({
   }
 
   return (
-    <section aria-label="Sources" aria-busy={loading || undefined} className={cn("flex flex-col gap-2", className)}>
+    <div role="group" aria-label="Sources" aria-busy={loading || undefined} className={cn("flex flex-col gap-2", className)}>
       {/* Pinned sources sit above the rest, as cards. */}
       <ul role="list" aria-label="Pinned sources" className="m-0 flex list-none flex-col p-0 empty:hidden">
         <AnimatePresence initial={false}>
@@ -120,7 +120,7 @@ export function Sources({
             <span
               key={width}
               style={{ width, animationDelay: `${index * 160}ms` }}
-              className="h-9 rounded-full bg-card shadow-xs motion-safe:animate-pulse"
+              className="h-9 rounded-full bg-muted motion-safe:animate-pulse"
             />
           ))}
         </div>
@@ -147,7 +147,7 @@ export function Sources({
               <button
                 type="button"
                 onClick={() => setOpen(true)}
-                className="h-9 rounded-full bg-card px-3.5 text-sm text-muted-foreground shadow-xs transition-colors hover:text-foreground"
+                className="h-9 rounded-full bg-card px-3.5 text-sm text-muted-foreground shadow-sm transition-colors hover:text-foreground"
               >
                 +{hidden}
                 <span className="sr-only"> more sources</span>
@@ -160,6 +160,6 @@ export function Sources({
       <span role="status" className="sr-only">
         {loading ? "Finding sources" : announcement}
       </span>
-    </section>
+    </div>
   );
 }
