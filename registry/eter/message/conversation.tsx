@@ -1,9 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { springs } from "@/registry/eter/springs/springs";
+import { collapse, springs } from "@/registry/eter/springs/springs";
 import { ConversationLevel, LEVELS, ORDER, type MessageLevel } from "./levels";
 import { usePinch } from "./use-pinch";
 
@@ -91,5 +91,38 @@ export function Conversation({ children, zoomable = false, className }: Conversa
         </span>
       ) : null}
     </div>
+  );
+}
+
+export type ConversationDetailProps = {
+  children: ReactNode;
+  /** Stays in every level: it's waiting for the person, like an approval. */
+  keep?: boolean;
+  className?: string;
+};
+
+/*
+ * For what surrounds the answers: reasoning, tool calls, sources. In a zoomable
+ * conversation it folds away at the summary level, so only questions and answers
+ * are left. Give it padding instead of a gap around it: the padding folds too.
+ */
+export function ConversationDetail({ children, keep = false, className }: ConversationDetailProps) {
+  const reduce = useReducedMotion();
+  const folded = useContext(ConversationLevel)?.level === "summary" && !keep;
+  return (
+    <motion.div
+      inert={folded}
+      initial={false}
+      animate={
+        folded
+          ? { height: 0, opacity: 0, overflow: "hidden" }
+          : // Clipped only while it moves: shadows and gestures need the room outside.
+            { height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }
+      }
+      transition={reduce ? { duration: 0 } : { height: collapse, opacity: { duration: 0.2 } }}
+    >
+      {/* flow-root keeps children's margins inside, so the fold ends at 0. */}
+      <div className={cn("flow-root", className)}>{children}</div>
+    </motion.div>
   );
 }

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useEffect, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
-import { Conversation } from "./conversation";
+import { Conversation, ConversationDetail } from "./conversation";
 import { Message } from "./message";
 import { Versions } from "./versions";
 
@@ -100,6 +100,28 @@ export const StreamingKeepsTheNotchEmpty: Story = {
   },
 };
 
+export const TheSummaryComesLater: Story = {
+  render: function TheSummaryComesLater() {
+    const [ready, setReady] = useState(false);
+    useEffect(() => {
+      const timeout = setTimeout(() => setReady(true), 400);
+      return () => clearTimeout(timeout);
+    }, []);
+    return (
+      <Message role="assistant" streaming={!ready} summary={ready ? summary : ""}>
+        {answer}
+      </Message>
+    );
+  },
+  play: async ({ canvas }) => {
+    // The same card all along: only the button is new.
+    const message = canvas.getByRole("article");
+    await expect(canvas.getByText("Full answer")).toBeVisible();
+    await expect(await canvas.findByRole("button", { name: /Length: Full answer/ })).toBeVisible();
+    await expect(canvas.getByRole("article")).toBe(message);
+  },
+};
+
 const regenerated = [
   "Run npm run dev and open localhost:3000.",
   "Start the dev server with npm run dev. Then open localhost:3000 in your browser.",
@@ -156,5 +178,33 @@ export const WholeConversation: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Steps" }));
     await expect(first).toHaveAccessibleName("Assistant message, steps");
     await expect(second).toHaveAccessibleName("Assistant message, full answer");
+  },
+};
+
+export const DetailsFoldAway: Story = {
+  render: () => (
+    <Conversation zoomable>
+      <Message role="user">How do I run a Next.js app locally?</Message>
+      <div>
+        <ConversationDetail className="pb-3">
+          <p className="m-0 w-fit rounded-full bg-card px-4 py-2 text-sm shadow-sm">Found 3 pages</p>
+        </ConversationDetail>
+        <ConversationDetail keep className="pb-3">
+          <p className="m-0 w-fit rounded-full bg-card px-4 py-2 text-sm shadow-sm">Waiting for you</p>
+        </ConversationDetail>
+        <Message role="assistant" summary={summary} details={steps}>
+          {answer}
+        </Message>
+      </div>
+    </Conversation>
+  ),
+  play: async ({ canvas }) => {
+    const found = canvas.getByText("Found 3 pages");
+    await userEvent.click(canvas.getByRole("button", { name: "Summary" }));
+    await waitFor(() => expect(found.closest("[inert]")).toHaveStyle({ height: "0px" }));
+    await expect(canvas.getByText("Waiting for you").closest("[inert]")).toBeNull();
+
+    await userEvent.click(canvas.getByRole("button", { name: "Full answer" }));
+    await waitFor(() => expect(found.closest("[inert]")).toBeNull());
   },
 };

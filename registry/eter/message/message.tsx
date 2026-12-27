@@ -16,7 +16,7 @@ export type MessageProps = {
   role: "user" | "assistant";
   /** The full text of the message. */
   children: string;
-  /** A short version, written by the model together with the answer. */
+  /** A short version, written by the model together with the answer. While it's on its way, pass "". */
   summary?: string;
   /** The answer as a list of steps. */
   details?: string[];
@@ -86,6 +86,8 @@ function AssistantMessage({
   const wanted = controlledLevel ?? ownLevel;
   const level = available.includes(wanted) ? wanted : "full";
   const hasLevels = available.length > 1;
+  // A summary on its way ("") already has a notch waiting, so the card doesn't change when it lands.
+  const notched = hasLevels || summary !== undefined;
   // While the text streams, the levels exist but stay locked until the answer is complete.
   const canZoom = hasLevels && !streaming;
 
@@ -126,7 +128,7 @@ function AssistantMessage({
       className={cn("isolate max-w-[92%] self-start", className)}
     >
       <Surface
-        notched={hasLevels}
+        notched={notched}
         ref={ref}
         aria-label={canZoom ? `Assistant message, ${LEVELS[level].label.toLowerCase()}` : "Assistant message"}
         aria-busy={streaming || undefined}
@@ -135,7 +137,7 @@ function AssistantMessage({
         onKeyDown={onKeyDown}
         className={cn("rounded-3xl px-5 pt-4 pb-5", canZoom && "touch-pan-y")}
       >
-        {hasLevels ? (
+        {notched ? (
           <>
             {/* While streaming the notch is empty: the drop is at the end of the text. */}
             {canZoom ? (
