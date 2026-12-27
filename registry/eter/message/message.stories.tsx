@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useEffect, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
-import { Conversation, Message } from "./message";
+import { Conversation } from "./conversation";
+import { Message } from "./message";
 import { Versions } from "./versions";
 
 const answer =
@@ -122,5 +123,38 @@ export const WithVersions: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Previous version" }));
     await expect(await canvas.findByText(regenerated[1])).toBeVisible();
     await expect(canvas.getByText("Version 2 of 3")).toHaveAttribute("role", "status");
+  },
+};
+
+export const WholeConversation: Story = {
+  render: () => (
+    <Conversation zoomable>
+      <Message role="user">How do I run a Next.js app locally?</Message>
+      <Message role="assistant" summary={summary} details={steps}>
+        {answer}
+      </Message>
+      <Message role="user">And how do I ship it?</Message>
+      <Message role="assistant" summary="Push it to Vercel.">
+        Connect the repository to Vercel. Every push builds a preview, and main goes to production.
+      </Message>
+    </Conversation>
+  ),
+  play: async ({ canvas }) => {
+    const [first, second] = canvas.getAllByRole("article");
+    await userEvent.click(canvas.getByRole("button", { name: "Summary" }));
+    await expect(first).toHaveAccessibleName("Assistant message, summary");
+    await expect(second).toHaveAccessibleName("Assistant message, summary");
+    await expect(canvas.getByText("Whole conversation: summary")).toHaveAttribute("role", "status");
+
+    // A message can still go its own way.
+    second.focus();
+    await userEvent.keyboard("3");
+    await expect(first).toHaveAccessibleName("Assistant message, summary");
+    await expect(second).toHaveAccessibleName("Assistant message, full answer");
+
+    // The second one has no steps, so it stays on the full answer.
+    await userEvent.click(canvas.getByRole("button", { name: "Steps" }));
+    await expect(first).toHaveAccessibleName("Assistant message, steps");
+    await expect(second).toHaveAccessibleName("Assistant message, full answer");
   },
 };

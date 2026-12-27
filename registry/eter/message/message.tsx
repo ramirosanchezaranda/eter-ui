@@ -1,25 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlignLeft, ListOrdered, Text, type LucideIcon } from "lucide-react";
-import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { Notched } from "@/registry/eter/notched/notched";
 import { sharp, springs } from "@/registry/eter/springs/springs";
 import { AnimatedHeight } from "./animated-height";
+import { ConversationLevel, LEVELS, ORDER, type MessageLevel } from "./levels";
 import { StreamedText } from "./streamed-text";
 import { usePinch } from "./use-pinch";
 
-export type MessageLevel = "summary" | "steps" | "full";
-
-// Shortest to longest. Pinching in moves left, pinching out moves right.
-const ORDER: MessageLevel[] = ["summary", "steps", "full"];
-
-const LEVELS: Record<MessageLevel, { label: string; icon: LucideIcon }> = {
-  summary: { label: "Summary", icon: Text },
-  steps: { label: "Steps", icon: ListOrdered },
-  full: { label: "Full answer", icon: AlignLeft },
-};
+export type { MessageLevel } from "./levels";
 
 export type MessageProps = {
   role: "user" | "assistant";
@@ -38,20 +29,14 @@ export type MessageProps = {
   className?: string;
 };
 
-export function Conversation({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div role="log" aria-label="Conversation" className={cn("flex flex-col gap-4", className)}>
-      {children}
-    </div>
-  );
-}
-
 export function Message(props: MessageProps) {
   return props.role === "user" ? <UserMessage {...props} /> : <AssistantMessage {...props} />;
 }
 
 function UserMessage({ children, className }: MessageProps) {
   const reduce = useReducedMotion();
+  // Seen from afar, a question is one line too.
+  const short = useContext(ConversationLevel)?.level === "summary";
   return (
     <motion.div
       initial={{ opacity: 0, y: 12, scale: 0.94 }}
@@ -62,7 +47,9 @@ function UserMessage({ children, className }: MessageProps) {
         className,
       )}
     >
-      <p className="m-0 whitespace-pre-wrap">{children}</p>
+      <AnimatedHeight>
+        <p className={cn("m-0", short ? "truncate" : "whitespace-pre-wrap")}>{children}</p>
+      </AnimatedHeight>
     </motion.div>
   );
 }
@@ -83,6 +70,14 @@ function AssistantMessage({
   const dropId = useId();
   const [ownLevel, setOwnLevel] = useState<MessageLevel>(defaultLevel);
   const [announcement, setAnnouncement] = useState("");
+
+  // When the whole conversation changes level this message follows, and it can still go its own way after.
+  const conversation = useContext(ConversationLevel);
+  const [followed, setFollowed] = useState(conversation?.change);
+  if (conversation && conversation.change !== followed) {
+    setFollowed(conversation.change);
+    setOwnLevel(conversation.level);
+  }
 
   // Only the levels this message has content for.
   const available = ORDER.filter(
@@ -106,7 +101,7 @@ function AssistantMessage({
     if (index >= 0 && index < available.length) changeLevel(available[index]);
   }
 
-  usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
+  const scale = usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
 
   function onKeyDown(event: KeyboardEvent) {
     if (!canZoom || event.target !== event.currentTarget) return;
@@ -126,6 +121,7 @@ function AssistantMessage({
       initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(8px)" }}
       animate={{ opacity: 1, y: 0, scale: 1, ...sharp }}
       transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
+      style={{ scale }}
       // isolate: a message paints over the shadow of the one before it, not under it.
       className={cn("isolate max-w-[92%] self-start", className)}
     >
@@ -134,6 +130,7 @@ function AssistantMessage({
         ref={ref}
         aria-label={canZoom ? `Assistant message, ${LEVELS[level].label.toLowerCase()}` : "Assistant message"}
         aria-busy={streaming || undefined}
+        data-zoomable={canZoom || undefined}
         tabIndex={canZoom ? 0 : undefined}
         onKeyDown={onKeyDown}
         className={cn("rounded-3xl px-5 pt-4 pb-5", canZoom && "touch-pan-y")}

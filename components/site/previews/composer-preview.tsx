@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Composer, type ComposerStatus } from "@/registry/eter/composer/composer";
-import { Conversation, Message } from "@/registry/eter/message/message";
+import { Conversation } from "@/registry/eter/message/conversation";
+import { Message } from "@/registry/eter/message/message";
 
 const answers = [
   "Sure. Type your prompt, press Enter to send, and Shift + Enter for a new line. While I answer, the send button turns into stop.",

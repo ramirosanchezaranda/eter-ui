@@ -55,7 +55,7 @@ export const docs: Doc[] = [
     section: "Components",
     component: {
       status: "in-progress",
-      usage: `<Conversation>
+      usage: `<Conversation zoomable>
   <Message role="user">{question}</Message>
   <Message
     role="assistant"
@@ -71,6 +71,7 @@ export const docs: Doc[] = [
         "Streaming: words arrive one by one. Levels unlock when the answer is complete.",
         "Three levels: summary, steps, full answer. A message only offers the levels it has content for.",
         "Versions: regenerated answers, one at a time, inside <Versions>.",
+        "Whole conversation: with zoomable, every answer changes at once and questions shrink to one line.",
       ],
       motion: [
         "Enters with a spring pop and a short blur fade.",
@@ -78,15 +79,17 @@ export const docs: Doc[] = [
         "When the answer ends, the drop flies into the notch and becomes the level button.",
         "Versions slide sideways with elastic edges; the active dot stretches as you pull.",
         "Switching levels crossfades the text and springs the height (Soft).",
+        "While you pinch, the card gives a little under your fingers, 6% at most, then springs back (Snappy).",
       ],
       gesture: {
-        name: "Pinch to summarize: pinch in for a shorter level, out for a longer one. Swipe sideways between versions.",
-        alternative: "The orange button in the notch cycles the levels (1, 2, 3, − and + with the message focused). Arrows move between versions.",
+        name: "Pinch to summarize: in for a shorter answer, out for a longer one. With one finger on each of two answers, the whole conversation changes. Swipe sideways between versions.",
+        alternative: "The orange button in the notch cycles the levels (1, 2, 3, − and + with the message focused), and the buttons above the conversation change them all. Arrows move between versions.",
       },
       accessibility: [
         "Level changes are announced in a polite live region.",
         "While streaming, the message is aria-busy, so screen readers wait for the full text.",
         "The summary comes from the model with the answer, so pinching never waits on a request.",
+        "Inside a zoomable conversation, pinching changes the answers and not the page's zoom. The page still zooms from anywhere else.",
         "With reduced motion, everything switches without animation.",
       ],
     },
