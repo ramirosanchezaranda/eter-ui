@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import type { ComponentSpec } from "@/lib/docs";
 import { site } from "@/lib/site";
 import { CodeBlock } from "./code-block";
+import { ApprovalCardPreview } from "./previews/approval-card-preview";
 import { ComposerPreview } from "./previews/composer-preview";
 import { MessagePreview } from "./previews/message-preview";
 import { StepsPreview } from "./previews/steps-preview";
@@ -14,6 +15,7 @@ const previews: Partial<Record<string, ComponentType>> = {
   thinking: ThinkingPreview,
   steps: StepsPreview,
   "tool-call": ToolCallPreview,
+  "approval-card": ApprovalCardPreview,
 };
 
 export function ComponentDoc({ slug, spec }: { slug: string; spec: ComponentSpec }) {

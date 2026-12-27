@@ -230,25 +230,37 @@ const [input, setInput] = useState("");
     description: "Asks a person to approve an action before an agent runs it.",
     section: "Components",
     component: {
-      status: "planned",
-      usage: `<ApprovalCard
+      status: "in-progress",
+      usage: `const { addToolApprovalResponse } = useChat();
+
+<ApprovalCard
   title="Send the email to Dana"
-  description="Subject: Q1 report"
-  onApprove={approve}
-  onReject={reject}
+  details={{ To: part.input.to, Subject: part.input.subject }}
+  onApprove={() => addToolApprovalResponse({ id: part.approval.id, approved: true })}
+  onReject={() => addToolApprovalResponse({ id: part.approval.id, approved: false })}
 />`,
-      states: ["Pending, approved, rejected.", "Several cards waiting in a queue."],
+      states: [
+        "Pending: an empty ring waits in the notch, and the drop waits on the track.",
+        "Approved: the drop is in the notch, as eterCore's sparkle ✦, and the controls fold away.",
+        "Rejected: the title is crossed out and the notch shows an X.",
+        "Queue: several cards inside <ApprovalQueue>, one at a time. Take a card out of the list when it's decided and the next one steps forward.",
+      ],
       motion: [
-        "Enters with a spring pop and a short blur fade.",
-        "The slider springs back with the Elastic spring if released early.",
+        "Enters with a spring pop and a short blur fade. In a queue it steps forward from behind the last one.",
+        "The drop stretches like liquid from where it rests to your finger. Let go early and it springs back (Elastic).",
+        "Past 80% the arrow becomes a check; let go and the drop flies into the notch (Soft).",
+        "In a queue, a rejected card leaves to the left, tilting as you pull it.",
       ],
       gesture: {
-        name: "Slide to approve (80% of the track). Swipe a card away to reject it in a queue.",
-        alternative: "\"Approve without sliding\" and \"Reject\" buttons are always visible.",
+        name: "Slide the drop to approve (80% of the track). In a queue, swipe the card to the left to reject it.",
+        alternative: "\"Approve without sliding\" and \"Reject\" are always visible.",
       },
       accessibility: [
-        "The slider is not the only way to approve (WCAG 2.5.7).",
-        "The result is announced: \"Approved\" or \"Rejected\".",
+        "The slider is a shortcut for pointers, hidden from screen readers. The two buttons do the same (WCAG 2.5.7).",
+        "Swiping only rejects. Approving always takes the slider or its button, so it can't happen by accident.",
+        "The result is announced: \"Approved: Send the email to Dana\".",
+        "In a queue, the next card takes the focus, so the keyboard never gets lost.",
+        "With reduced motion: no flight, no fold and no tilt; the card just changes.",
       ],
     },
   },

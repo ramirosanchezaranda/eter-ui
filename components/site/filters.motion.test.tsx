@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import "@/app/globals.css";
+import { ApprovalCard } from "@/registry/eter/approval-card/approval-card";
 import { Message } from "@/registry/eter/message/message";
 import { Versions } from "@/registry/eter/message/versions";
 import { Notched } from "@/registry/eter/notched/notched";
@@ -57,6 +58,7 @@ const cases: Record<string, ReactNode> = {
   ),
   "Thinking, newest thought": <Thinking status="thinking" thoughts={["First thought"]} />,
   "Thinking, done": <Thinking status="done" thoughts={["First thought"]} duration={2} />,
+  ApprovalCard: <ApprovalCard title="Send the email" />,
 };
 
 test.each(Object.entries(cases))("%s keeps no filter once it's still", async (_, ui) => {
