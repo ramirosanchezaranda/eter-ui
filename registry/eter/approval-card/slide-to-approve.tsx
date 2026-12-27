@@ -60,11 +60,11 @@ export function SlideToApprove({ dropId, pending, reduce, onApprove }: SlideToAp
     <div ref={track} aria-hidden className="relative mt-4 h-14 rounded-full bg-primary text-sm shadow-sm">
       {pending ? (
         <motion.span style={{ opacity: hint }} className="absolute inset-0 grid place-items-center pl-8 font-medium">
-          <SilverShimmer tone="light">Slide to approve</SilverShimmer>
+          <SilverShimmer on="contrast">Slide to approve</SilverShimmer>
         </motion.span>
       ) : null}
       {/* Where the drop has to get to. */}
-      <span className="absolute top-1.5 right-1.5 size-11 rounded-full inset-ring inset-ring-white/20" />
+      <span className="absolute top-1.5 right-1.5 size-11 rounded-full inset-ring inset-ring-primary-foreground/20" />
       {pending ? (
         <motion.span
           layoutId={dropId}
@@ -74,7 +74,8 @@ export function SlideToApprove({ dropId, pending, reduce, onApprove }: SlideToAp
           onPointerCancel={onPointerUp}
           style={{ width }}
           // Not in style: next to a motion value its order can change between server and browser.
-          initial={{ borderRadius: 999 }}
+          initial={false}
+          animate={{ borderRadius: 999 }}
           className="absolute top-1.5 left-1.5 flex h-11 cursor-grab touch-none items-center justify-end bg-brand text-brand-foreground active:cursor-grabbing"
         >
           <span className="grid size-11 shrink-0 place-items-center">

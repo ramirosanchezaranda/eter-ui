@@ -82,7 +82,7 @@ export default function Theming() {
         </tbody>
       </table>
       <p>
-        Notched surfaces use <code>--notch-shadow</code>, cast by two boxes hidden behind the shape, one
+        Notched surfaces use <code>--shadow-notch</code>, cast by two boxes hidden behind the shape, one
         on each side of the notch. A <code>drop-shadow()</code> filter would follow the outline too, but
         the browser recalculates it on every frame of anything that moves on the card.
       </p>
