@@ -242,6 +242,7 @@ function SlideToApprove({ id, pending, reduce, onApprove }: SlideProps) {
     event.stopPropagation(); // in a queue, the card would start a swipe too
     if (!track.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    pulled.stop(); // still springing back from the last try? The finger wins.
     start.current = { x: event.clientX, travel: track.current.clientWidth - DROP - GAP * 2 };
   }
 

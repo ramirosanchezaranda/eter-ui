@@ -106,6 +106,7 @@ export function Composer({
 
   function onGripDown(event: PointerEvent<HTMLDivElement>) {
     event.currentTarget.setPointerCapture(event.pointerId);
+    stretch.stop(); // still springing back from the last pull? The finger wins.
     drag.current = { y: event.clientY };
   }
 
@@ -125,7 +126,7 @@ export function Composer({
       const total = base.get() + stretch.get();
       const nextBase = next ? FOCUS_HEIGHT : 0;
       setExpanded(next);
-      base.set(nextBase);
+      base.jump(nextBase); // jump also stops the spring of the expand button, if it's still going
       stretch.set(total - nextBase);
     }
     animate(stretch, 0, reduce ? { duration: 0 } : springs.elastic);

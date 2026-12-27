@@ -97,6 +97,7 @@ export function Versions({
           return;
         }
         swiping = true;
+        x.stop(); // still settling from the last swipe? The finger wins.
       }
       velocity = (event.clientX - last.x) / Math.max(1, event.timeStamp - last.t);
       last = { x: event.clientX, t: event.timeStamp };
