@@ -11,6 +11,7 @@ import { reveal, springs } from "@/registry/eter/springs/springs";
 export type ToolCallStatus = "running" | "done" | "error";
 
 export type ToolCallProps = {
+  /** A pill while it's "running", a card when it's "done", and a shake if there's an "error". */
   status: ToolCallStatus;
   /** What the tool is doing, e.g. "Searching the web". */
   label: string;

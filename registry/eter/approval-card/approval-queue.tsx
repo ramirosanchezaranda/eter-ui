@@ -6,12 +6,18 @@ import { cn } from "@/lib/utils";
 import { springs } from "@/registry/eter/springs/springs";
 import { QueueContext } from "./approval-card";
 
+export type ApprovalQueueProps = {
+  /** The cards. The first one is in front; take it out of the list when it's decided. */
+  children: ReactNode;
+  className?: string;
+};
+
 /*
  * Several approvals, one at a time. The first child is in front; take it out of
  * the list when it's decided and the next one comes forward.
  * Swiping the front card to the left rejects it, like its Reject button.
  */
-export function ApprovalQueue({ children, className }: { children: ReactNode; className?: string }) {
+export function ApprovalQueue({ children, className }: ApprovalQueueProps) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const [announcement, setAnnouncement] = useState("");

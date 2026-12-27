@@ -14,6 +14,7 @@ export type ApprovalStatus = "pending" | "approved" | "rejected";
 export type ApprovalCardProps = {
   /** What the agent wants to do, e.g. "Send the email to Dana". */
   title: string;
+  /** Anything the person should know before deciding. */
   description?: string;
   /** The exact values the agent will use, e.g. the input of the tool call. */
   details?: Record<string, string>;
@@ -21,7 +22,9 @@ export type ApprovalCardProps = {
   children?: ReactNode;
   /** Controlled status. Leave it out to let the card keep its own. */
   status?: ApprovalStatus;
+  /** The person approved, by sliding or with the button. */
   onApprove?: () => void;
+  /** The person rejected, with the button or by swiping the card in a queue. */
   onReject?: () => void;
   className?: string;
 };

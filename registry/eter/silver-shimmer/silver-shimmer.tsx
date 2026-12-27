@@ -1,8 +1,8 @@
 import type { HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-type SilverShimmerProps = HTMLAttributes<HTMLSpanElement> & {
-  /** The color of the surface under the text. "contrast" is for primary ones, like a black button. */
+export type SilverShimmerProps = HTMLAttributes<HTMLSpanElement> & {
+  /** What's under the text: "surface" by default, or "contrast" for a primary one, like a black button. */
   on?: "surface" | "contrast";
 };
 

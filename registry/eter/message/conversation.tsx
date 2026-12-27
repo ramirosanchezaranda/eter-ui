@@ -8,6 +8,7 @@ import { ConversationLevel, LEVELS, ORDER, type MessageLevel } from "./levels";
 import { usePinch } from "./use-pinch";
 
 export type ConversationProps = {
+  /** The messages, and anything else between them. */
   children: ReactNode;
   /** Lets people pinch the whole conversation, and adds a control that does the same. */
   zoomable?: boolean;
@@ -95,6 +96,7 @@ export function Conversation({ children, zoomable = false, className }: Conversa
 }
 
 export type ConversationDetailProps = {
+  /** What folds away in a summary: reasoning, tool calls, sources. */
   children: ReactNode;
   /** Stays in every level: it's waiting for the person, like an approval. */
   keep?: boolean;

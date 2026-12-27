@@ -1,7 +1,8 @@
 import type { HTMLAttributes, Ref } from "react";
 import { cn } from "@/lib/utils";
 
-type NotchedProps = HTMLAttributes<HTMLElement> & {
+export type NotchedProps = HTMLAttributes<HTMLElement> & {
+  /** The element to render, "div" by default. */
   as?: "div" | "section" | "article";
   ref?: Ref<HTMLElement>;
 };

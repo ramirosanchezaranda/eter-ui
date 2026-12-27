@@ -6,13 +6,16 @@ import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { sharp, springs } from "@/registry/eter/springs/springs";
 
-type VersionsProps = {
+export type VersionsProps = {
   /** One child per version, oldest first. */
   children: ReactNode;
+  /** Controlled version, from 0. Leave it out to let the component keep its own. */
   index?: number;
   /** Starts on the newest version unless you say otherwise. */
   defaultIndex?: number;
+  /** The person moved to another version. */
   onIndexChange?: (index: number) => void;
+  /** Accessible name of the group, "Answer versions" by default. */
   label?: string;
   className?: string;
 };

@@ -4,9 +4,10 @@ import { motion, useReducedMotion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { springs } from "@/registry/eter/springs/springs";
 
-type RollingNumberProps = {
+export type RollingNumberProps = {
+  /** When it changes, its digits roll to the new ones. */
   value: number;
-  /** Turns the number into text, e.g. with Intl.NumberFormat. Defaults to String(value). */
+  /** Turns the number into text, e.g. with Intl.NumberFormat. */
   format?: (value: number) => string;
   className?: string;
 };

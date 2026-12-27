@@ -8,15 +8,20 @@ import { neckPath } from "@/registry/eter/neck/neck";
 import { collapse, springs } from "@/registry/eter/springs/springs";
 
 export type MessageAction = {
+  /** Its name, for the tooltip and for screen readers. */
   label: string;
+  /** An icon from lucide-react. */
   icon: LucideIcon;
+  /** What it does. */
   onSelect: () => void;
   /** Announced after it runs, with a check in place of the icon, e.g. "Copied". */
   done?: string;
 };
 
 export type MessageActionsProps = {
+  /** One drop for each. */
   actions: MessageAction[];
+  /** Start with the drops already split. */
   defaultOpen?: boolean;
   className?: string;
 };

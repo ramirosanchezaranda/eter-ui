@@ -11,6 +11,7 @@ import { siteName } from "./site-name";
 import { SourceItem } from "./source-item";
 
 export type Source = {
+  /** Where it opens, in a new tab. Each one has to be different. */
   url: string;
   /** The page's title. Without it, the site's name is used. */
   title?: string;
@@ -19,6 +20,7 @@ export type Source = {
 };
 
 export type SourcesProps = {
+  /** The sources, numbered in this order. */
   items: Source[];
   /** True while the model is still looking. */
   loading?: boolean;
@@ -26,6 +28,7 @@ export type SourcesProps = {
   defaultOpen?: boolean;
   /** Controlled pinned sources, by URL. Leave it out to let the component keep its own. */
   pinned?: string[];
+  /** The person pinned a source, or unpinned it. */
   onPinnedChange?: (urls: string[]) => void;
   className?: string;
 };

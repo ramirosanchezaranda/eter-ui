@@ -11,11 +11,13 @@ import { SilverShimmer } from "@/registry/eter/silver-shimmer/silver-shimmer";
 import { collapse, sharp, springs } from "@/registry/eter/springs/springs";
 
 export type ThinkingProps = {
+  /** While it's "thinking" the thoughts float by; when it's "done" they fold into one line. */
   status: "thinking" | "done";
   /** The reasoning so far, one entry per thought. The last one is the newest. */
   thoughts: string[];
   /** Seconds spent thinking. Without it, the component counts on its own. */
   duration?: number;
+  /** Once it's done, start with the reasoning open. */
   defaultOpen?: boolean;
   className?: string;
 };

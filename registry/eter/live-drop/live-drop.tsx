@@ -13,7 +13,8 @@ const DROP =
   "M50 32 C59.94 32 68 40.06 68 50 C68 59.94 59.94 68 50 68 C40.06 68 32 59.94 32 50 C32 40.06 40.06 32 50 32 Z";
 const SPARKLE = "M50 18 C50 40 60 50 82 50 C60 50 50 60 50 82 C50 60 40 50 18 50 C40 50 50 40 50 18 Z";
 
-type LiveDropProps = {
+export type LiveDropProps = {
+  /** What the AI is doing, "idle" by default. */
   state?: LiveDropState;
   /** Voice level from 0 to 1 while speaking. Without it, the drop pulses on its own. */
   level?: number;

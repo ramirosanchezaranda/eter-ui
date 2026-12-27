@@ -13,6 +13,7 @@ import { usePinch } from "./use-pinch";
 export type { MessageLevel } from "./levels";
 
 export type MessageProps = {
+  /** Who wrote it. */
   role: "user" | "assistant";
   /** The full text of the message. */
   children: string;
@@ -22,7 +23,9 @@ export type MessageProps = {
   details?: string[];
   /** Controlled level. Leave it out to let the message keep its own. */
   level?: MessageLevel;
+  /** The level it starts on, "full" by default. */
   defaultLevel?: MessageLevel;
+  /** The person switched the level, with a pinch, the button or the keyboard. */
   onLevelChange?: (level: MessageLevel) => void;
   /** True while the text is still arriving. */
   streaming?: boolean;

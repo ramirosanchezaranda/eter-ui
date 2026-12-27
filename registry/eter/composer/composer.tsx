@@ -19,17 +19,23 @@ import { springs } from "@/registry/eter/springs/springs";
 export type ComposerStatus = "ready" | "submitted" | "streaming" | "error";
 
 export type ComposerProps = {
+  /** The text in the field. */
   value: string;
+  /** The person typed something. */
   onValueChange: (value: string) => void;
+  /** The person sent it, with the button or with Enter. */
   onSubmit: () => void;
   /** Stops the response. Without it, the stop button doesn't show. */
   onStop?: () => void;
+  /** What the model is doing, "ready" by default. */
   status?: ComposerStatus;
-  /** What went wrong, for the "error" status. */
+  /** What went wrong, for the "error" status. Without it, a general message. */
   error?: string;
+  /** What the empty field says, "Ask anything" by default. */
   placeholder?: string;
-  /** Accessible name of the text field. */
+  /** Accessible name of the text field, "Message" by default. */
   label?: string;
+  /** Start in focus mode. */
   defaultExpanded?: boolean;
   className?: string;
 };
