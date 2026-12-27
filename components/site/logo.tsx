@@ -45,7 +45,8 @@ export function LogoMark({ className }: { className?: string }) {
           <circle cx=".8" cy=".8" r=".38" fill="#5c606a" fillOpacity=".55" />
         </pattern>
       </defs>
-      <path d={NOTCH} fill={`url(#${tile})`} />
+      {/* On a dark page the tile needs an edge. */}
+      <path d={NOTCH} fill={`url(#${tile})`} strokeWidth="2" className="dark:stroke-white/20" />
       <g fill={`url(#${silver})`}>{mark}</g>
       <g fill={`url(#${dots})`}>{mark}</g>
       {/* The drop in the notch breathes, like the AI presence (see LiveDrop). */}

@@ -402,6 +402,65 @@
         "https://eter-ui.vercel.app/r/approval-card.json",
         "https://eter-ui.vercel.app/r/sources.json"
       ]
+    },
+    {
+      "name": "theme",
+      "type": "registry:theme",
+      "title": "Theme",
+      "description": "The whole eter-ui look for your project: colors in light and dark, radius and shadows. It replaces your theme.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json"
+      ],
+      "cssVars": {
+        "theme": {
+          "shadow-xs": "0 1px 2px 0 rgb(17 17 19 / 0.06)",
+          "shadow-sm": "0 1px 2px 0 rgb(17 17 19 / 0.05), 0 4px 12px -4px rgb(17 17 19 / 0.12)",
+          "shadow-md": "0 1px 2px 0 rgb(17 17 19 / 0.04), 0 8px 20px -6px rgb(17 17 19 / 0.1), 0 24px 48px -16px rgb(17 17 19 / 0.14)",
+          "shadow-lg": "0 2px 4px 0 rgb(17 17 19 / 0.05), 0 16px 32px -8px rgb(17 17 19 / 0.16), 0 40px 80px -24px rgb(17 17 19 / 0.2)"
+        },
+        "light": {
+          "radius": "1rem",
+          "background": "#ececf1",
+          "foreground": "#111113",
+          "card": "#ffffff",
+          "card-foreground": "#111113",
+          "popover": "#ffffff",
+          "popover-foreground": "#111113",
+          "primary": "#111113",
+          "primary-foreground": "#ffffff",
+          "secondary": "#f4f4f7",
+          "secondary-foreground": "#111113",
+          "muted": "#f4f4f7",
+          "muted-foreground": "#5c5c67",
+          "accent": "#f4f4f7",
+          "accent-foreground": "#111113",
+          "destructive": "#d92d20",
+          "border": "#dcdce3",
+          "input": "#dcdce3",
+          "ring": "#d93a10"
+        },
+        "dark": {
+          "background": "#0e0e11",
+          "foreground": "#f4f4f7",
+          "card": "#1b1b20",
+          "card-foreground": "#f4f4f7",
+          "popover": "#1b1b20",
+          "popover-foreground": "#f4f4f7",
+          "primary": "#f4f4f7",
+          "primary-foreground": "#111113",
+          "secondary": "#29292f",
+          "secondary-foreground": "#f4f4f7",
+          "muted": "#29292f",
+          "muted-foreground": "#a5a5b1",
+          "accent": "#29292f",
+          "accent-foreground": "#f4f4f7",
+          "destructive": "#ff6166",
+          "border": "#33333b",
+          "input": "#33333b",
+          "ring": "#ff6b42"
+        }
+      }
     }
   ]
 }

@@ -13,6 +13,7 @@
  *   ring on background ..............  3.9:1  (non-text needs 3:1)
  */
 :root {
+  color-scheme: light;
   --radius: 1rem;
 
   --background: #ececf1;
@@ -53,6 +54,48 @@
   --sidebar-accent-foreground: #111113;
   --sidebar-border: #dcdce3;
   --sidebar-ring: #d93a10;
+}
+
+/*
+ * The same tokens in dark. The orange and the text on it don't change.
+ * Contrast checked (WCAG), on --card: foreground 15.6:1, muted-foreground 7:1,
+ * destructive 5.8:1, ring 6:1.
+ */
+.dark {
+  color-scheme: dark;
+
+  --background: #0e0e11;
+  --foreground: #f4f4f7;
+  --card: #1b1b20;
+  --card-foreground: #f4f4f7;
+  --popover: #1b1b20;
+  --popover-foreground: #f4f4f7;
+  --primary: #f4f4f7;
+  --primary-foreground: #111113;
+  --secondary: #29292f;
+  --secondary-foreground: #f4f4f7;
+  --muted: #29292f;
+  --muted-foreground: #a5a5b1;
+  --accent: #29292f;
+  --accent-foreground: #f4f4f7;
+  --destructive: #ff6166;
+  --border: #33333b;
+  --input: #33333b;
+  --ring: #ff6b42;
+
+  --chart-2: #f4f4f7;
+  --chart-3: #a5a5b1;
+  --chart-4: #6b6b76;
+  --chart-5: #33333b;
+
+  --sidebar: #0e0e11;
+  --sidebar-foreground: #f4f4f7;
+  --sidebar-primary: #f4f4f7;
+  --sidebar-primary-foreground: #111113;
+  --sidebar-accent: #1b1b20;
+  --sidebar-accent-foreground: #f4f4f7;
+  --sidebar-border: #33333b;
+  --sidebar-ring: #ff6b42;
 }
 
 /*
@@ -146,6 +189,26 @@
   ::selection {
     background: var(--brand);
     color: var(--brand-foreground);
+  }
+}
+
+/*
+ * Theme. The switch in the header takes a picture of the page before and after, and
+ * the new one grows over the old one from the button (see <ThemeToggle>).
+ */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: spill 0.8s cubic-bezier(0.23, 1, 0.75, 1);
+}
+@keyframes spill {
+  from {
+    clip-path: circle(0 at var(--spill-from, 50% 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--spill-from, 50% 0));
   }
 }
 

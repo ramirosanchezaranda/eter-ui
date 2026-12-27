@@ -1,33 +1,42 @@
 import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig, type TestProjectConfiguration } from "vitest/config";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 import { playwright } from "@vitest/browser-playwright";
 
-// Every story runs as a test in a real browser, with an axe check.
+// Tests run in a real browser.
+const browser = (reducedMotion: "reduce" | "no-preference") => ({
+  enabled: true,
+  headless: true,
+  provider: playwright({
+    // CHROME_PATH lets a machine use its installed Chrome instead of Playwright's.
+    launchOptions: { executablePath: process.env.CHROME_PATH },
+    contextOptions: { reducedMotion },
+  }),
+  instances: [{ browser: "chromium" as const }],
+});
+
+// Every story is a test, with an axe check. Once per theme, because contrast changes.
 // https://storybook.js.org/docs/writing-tests/integrations/vitest-addon
+const stories = (theme: "light" | "dark"): TestProjectConfiguration => ({
+  extends: true,
+  plugins: [
+    storybookTest({ configDir: path.join(import.meta.dirname, ".storybook"), initialGlobals: { theme } }),
+  ],
+  test: {
+    name: `stories, ${theme}`,
+    // Tests see the final state of every animation, so axe never checks a half-faded frame.
+    browser: browser("reduce"),
+  },
+});
+
 export default defineConfig({
   test: {
     projects: [
+      // registry.json against the code.
       { test: { name: "registry", include: ["registry.test.ts"] } },
-      {
-        extends: true,
-        plugins: [storybookTest({ configDir: path.join(import.meta.dirname, ".storybook") })],
-        test: {
-          name: "storybook",
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright({
-              // CHROME_PATH lets a machine use its installed Chrome instead of Playwright's.
-              launchOptions: { executablePath: process.env.CHROME_PATH },
-              // Tests see the final state of every animation, so axe never checks a half-faded frame.
-              contextOptions: { reducedMotion: "reduce" },
-            }),
-            instances: [{ browser: "chromium" }],
-          },
-        },
-      },
+      stories("light"),
+      stories("dark"),
       {
         // Stories run with reduced motion, so they can't tell whether an animation runs.
         // These few tests keep motion on and check that things really move.
@@ -38,15 +47,7 @@ export default defineConfig({
         test: {
           name: "motion",
           include: ["{components,registry}/**/*.motion.test.tsx"],
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: playwright({
-              launchOptions: { executablePath: process.env.CHROME_PATH },
-              contextOptions: { reducedMotion: "no-preference" },
-            }),
-            instances: [{ browser: "chromium" }],
-          },
+          browser: browser("no-preference"),
         },
       },
     ],

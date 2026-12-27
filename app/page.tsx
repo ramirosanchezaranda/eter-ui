@@ -80,7 +80,8 @@ export default function Home() {
                   >
                     <span className="flex items-center justify-between gap-3">
                       <span className="font-medium">{doc.title}</span>
-                      {doc.component ? <StatusBadge status={doc.component.status} className="bg-card shadow-xs" /> : null}
+                      {/* Only worth a badge while it isn't ready. */}
+                      {doc.component && doc.component.status !== "ready" ? <StatusBadge status={doc.component.status} /> : null}
                     </span>
                     <span className="text-sm text-muted-foreground">{doc.description}</span>
                   </Link>

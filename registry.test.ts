@@ -38,13 +38,18 @@ test.each(items.filter((item) => item.files))("$name brings everything it import
   );
 });
 
-test("the tokens people install are the ones on this site", () => {
+test.each(["tokens", "theme"])("the %s people install are the ones on this site", (name) => {
   const css = readFileSync("app/globals.css", "utf8").replace(/\s+/g, " ");
-  const { cssVars } = items.find((item) => item.name === "tokens") as unknown as {
+  const dark = css.slice(css.indexOf(".dark {"), css.indexOf("}", css.indexOf(".dark {")));
+  const { cssVars } = items.find((item) => item.name === name) as unknown as {
     cssVars: Record<"theme" | "light" | "dark", Record<string, string>>;
   };
-  for (const [name, value] of [...Object.entries(cssVars.theme), ...Object.entries(cssVars.light)]) {
-    expect(css).toContain(`--${name}: ${value};`);
+  for (const [token, value] of Object.entries({ ...cssVars.theme, ...cssVars.light })) {
+    expect(css).toContain(`--${token}: ${value};`);
+  }
+  // A token that isn't in .dark has the same value in both themes.
+  for (const [token, value] of Object.entries(cssVars.dark)) {
+    expect(dark.includes(`--${token}:`) ? dark : css).toContain(`--${token}: ${value};`);
   }
 });
 

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { site } from "@/lib/site";
 import { LogoMark } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
@@ -22,6 +23,7 @@ export function SiteHeader() {
             GitHub
             <ArrowUpRight aria-hidden className="size-3.5" />
           </a>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

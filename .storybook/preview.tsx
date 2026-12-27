@@ -8,9 +8,16 @@ const preview: Preview = {
     // Accessibility violations (axe) fail the story's test.
     a11y: { test: "error" },
   },
+  // A light / dark switch in the toolbar. The tests run every story in both (vitest.config.ts).
+  initialGlobals: { theme: "light" },
+  globalTypes: {
+    theme: {
+      toolbar: { title: "Theme", icon: "mirror", items: ["light", "dark"], dynamicTitle: true },
+    },
+  },
   decorators: [
-    (Story) => (
-      <div className="bg-background p-10 font-sans text-foreground">
+    (Story, { globals }) => (
+      <div className={`${globals.theme} bg-background p-10 font-sans text-foreground`}>
         <Story />
       </div>
     ),
