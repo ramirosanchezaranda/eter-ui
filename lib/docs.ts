@@ -1,7 +1,5 @@
-export type Status = "planned" | "in-progress" | "ready";
-
 export type ComponentSpec = {
-  status: Status;
+  /** A complete example, with its imports. */
   usage: string;
   states: string[];
   motion: string[];
@@ -54,8 +52,10 @@ export const docs: Doc[] = [
     description: "A chat message. Pinch it to switch between the full answer, its steps and a summary.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `<Conversation zoomable>
+      usage: `import { Conversation } from "@/components/eter/message/conversation";
+import { Message } from "@/components/eter/message/message";
+
+<Conversation zoomable>
   <Message role="user">{question}</Message>
   <Message
     role="assistant"
@@ -72,6 +72,7 @@ export const docs: Doc[] = [
         "Three levels: summary, steps, full answer. A message only offers the levels it has content for.",
         "Versions: regenerated answers, one at a time, inside <Versions>.",
         "Whole conversation: with zoomable, every answer changes at once and questions shrink to one line.",
+        "Details: reasoning, tool calls and sources inside <ConversationDetail> fold away in a summary.",
       ],
       motion: [
         "Enters with a spring pop and a short blur fade.",
@@ -100,8 +101,10 @@ export const docs: Doc[] = [
     description: "What you can do with an answer: one drop that splits into several.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `<MessageActions
+      usage: `import { Copy, RotateCcw } from "lucide-react";
+import { MessageActions } from "@/components/eter/message-actions/message-actions";
+
+<MessageActions
   actions={[
     { label: "Copy", icon: Copy, onSelect: copy, done: "Copied" },
     { label: "Try again", icon: RotateCcw, onSelect: regenerate },
@@ -130,8 +133,11 @@ export const docs: Doc[] = [
     description: "The input where people write to the model, with send and stop.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `const { status, sendMessage, stop } = useChat();
+      usage: `import { useChat } from "@ai-sdk/react";
+import { useState } from "react";
+import { Composer } from "@/components/eter/composer/composer";
+
+const { status, sendMessage, stop } = useChat();
 const [input, setInput] = useState("");
 
 <Composer
@@ -148,7 +154,7 @@ const [input, setInput] = useState("");
         "Empty: send is disabled and small.",
         "With text: a hole opens and the send button springs into it.",
         "Submitted and streaming: send turns into stop.",
-        "Error: a message under the field, and send works again to retry.",
+        "Error: a message under the field, with your reason if you have one, and send works again to retry.",
         "Focus mode: a taller field for long prompts.",
       ],
       motion: [
@@ -175,11 +181,14 @@ const [input, setInput] = useState("");
     description: "Shows the model reasoning as a trail of thoughts, then folds it into one line.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `<Thinking
-  status={isReasoning ? "thinking" : "done"}
-  thoughts={reasoningParts}
-  duration={seconds} // optional: it counts on its own
+      usage: `import { Thinking } from "@/components/eter/thinking/thinking";
+
+const reasoning = message.parts.filter((part) => part.type === "reasoning");
+
+<Thinking
+  status={reasoning.at(-1)?.state === "streaming" ? "thinking" : "done"}
+  // One thought per line.
+  thoughts={reasoning.flatMap((part) => part.text.split("\\n")).filter(Boolean)}
 />`,
       states: [
         "Thinking: the drop thinks in the notch, \"Thinking\" shimmers in silver and the seconds roll.",
@@ -189,7 +198,7 @@ const [input, setInput] = useState("");
       ],
       motion: [
         "New thoughts rise from a light blur (Soft spring); older ones step back in opacity, scale and blur.",
-        "The fold: the trail shrinks up and to the right into the notch while the card's height springs down.",
+        "The fold: the trail shrinks into the drop in the notch while the card's height springs down.",
         "Seconds roll like a counter.",
       ],
       gesture: {
@@ -209,8 +218,9 @@ const [input, setInput] = useState("");
     description: "An agent's steps on a rail. Each finished step sends a drop down to the next one.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `<Steps
+      usage: `import { Steps } from "@/components/eter/steps/steps";
+
+<Steps
   steps={[
     { label: "Draft the schema", status: "done" },
     { label: "Write the migration", status: "active" },
@@ -236,13 +246,17 @@ const [input, setInput] = useState("");
     description: "A tool call that starts as a pill and stretches into a card when results arrive.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `<ToolCall
-  status={part.state === "output-available" ? "done" : "running"}
+      usage: `import { ToolCall } from "@/components/eter/tool-call/tool-call";
+
+<ToolCall
+  status={
+    part.state === "output-available" ? "done" : part.state === "output-error" ? "error" : "running"
+  }
   label="Searching the web"
   summary="Found 3 sources"
+  error={part.errorText}
 >
-  <SourceList sources={part.output} />
+  {/* The result: it shows when the call is done. */}
 </ToolCall>`,
       states: ["Running: a pill with the drop thinking and the label in silver.", "Done: a card with the result.", "Error: the pill shakes and says why."],
       motion: [
@@ -263,8 +277,14 @@ const [input, setInput] = useState("");
     description: "Asks a person to approve an action before an agent runs it.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `const { addToolApprovalResponse } = useChat();
+      usage: `import { useChat } from "@ai-sdk/react";
+import { lastAssistantMessageIsCompleteWithApprovalResponses } from "ai";
+import { ApprovalCard } from "@/components/eter/approval-card/approval-card";
+
+const { addToolApprovalResponse } = useChat({
+  // Once the person decides, the server carries on.
+  sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
+});
 
 <ApprovalCard
   title="Send the email to Dana"
@@ -292,7 +312,7 @@ const [input, setInput] = useState("");
         "The slider is a shortcut for pointers, hidden from screen readers. The two buttons do the same (WCAG 2.5.7).",
         "Swiping only rejects. Approving always takes the slider or its button, so it can't happen by accident.",
         "The result is announced: \"Approved: Send the email to Dana\".",
-        "In a queue, the next card takes the focus, so the keyboard never gets lost.",
+        "When the buttons fold away, the card keeps the focus. In a queue, the next card takes it.",
         "With reduced motion: no flight, no fold and no tilt; the card just changes.",
       ],
     },
@@ -303,8 +323,9 @@ const [input, setInput] = useState("");
     description: "The links behind an answer. Pull one until it breaks off and it stays as a card.",
     section: "Components",
     component: {
-      status: "in-progress",
-      usage: `const links = message.parts.filter((part) => part.type === "source-url");
+      usage: `import { Sources } from "@/components/eter/sources/sources";
+
+const links = message.parts.filter((part) => part.type === "source-url");
 
 <Sources
   items={links.map(({ url, title }) => ({ url, title }))}
@@ -312,7 +333,7 @@ const [input, setInput] = useState("");
 />`,
       states: [
         "Loading: \"Finding sources\" in silver, over empty chips.",
-        "Chips: a number and the site's name. With more than five, the rest wait behind \"+3\".",
+        "Chips: a number and the site's name, or the title when several come from the same site. With more than five, the rest wait behind \"+3\".",
         "List: titles, and a pin on each one.",
         "Pinned: a card above the rest, with a line from the page.",
       ],
@@ -356,9 +377,3 @@ export function getNeighbors(slug: string) {
     next: index >= 0 && index < docs.length - 1 ? docs[index + 1] : undefined,
   };
 }
-
-export const statusLabel: Record<Status, string> = {
-  planned: "Planned",
-  "in-progress": "In progress",
-  ready: "Ready",
-};

@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { docs } from "./lib/docs";
+import { getProps } from "./lib/props";
 import registry from "./registry.json";
 
 /*
@@ -26,7 +28,7 @@ test("every file belongs to exactly one item", () => {
 
 test.each(items.filter((item) => item.files))("$name brings everything it imports", (item) => {
   const imports = item.files!.flatMap((file) =>
-    [...readFileSync(file.path, "utf8").matchAll(/from "([^"]+)"/g)].map(([, specifier]) => specifier),
+    [...readFileSync(file.path, "utf8").matchAll(/ from "([^"]+)";$/gm)].map(([, specifier]) => specifier),
   );
   const packages = imports.filter((specifier) => /^[a-z]/.test(specifier)).map((specifier) => specifier.split("/")[0]);
   const siblings = imports.filter((specifier) => specifier.startsWith("@/registry/")).map((specifier) => specifier.split("/")[3]);
@@ -62,4 +64,23 @@ test("items that use a token depend on the tokens", () => {
     (item) => usesTokens(item) && !(item.registryDependencies ?? []).map(nameOf).includes("tokens"),
   );
   expect(missing.map((item) => item.name)).toEqual([]);
+});
+
+test.each(docs.filter((doc) => doc.component))("the docs of $title match its code", ({ slug, description, component }) => {
+  const item = items.find(({ name }) => name === slug);
+  expect(item?.description).toBe(description);
+
+  // The example imports components that exist, from the place where the CLI leaves them.
+  const imports = [...component!.usage.matchAll(/^import \{ (\w+) \} from "@\/components\/(eter\/.+)";$/gm)];
+  expect(imports.length).toBeGreaterThan(0);
+  for (const [, name, file] of imports) {
+    expect(readFileSync(`registry/${file}.tsx`, "utf8")).toContain(`export function ${name}(`);
+  }
+});
+
+test("every prop is explained", () => {
+  const types = items.flatMap((item) => getProps(item.name));
+  expect(types.map((type) => type.name)).toContain("Message");
+  const missing = types.flatMap(({ name, props }) => props.filter((prop) => !prop.description).map((prop) => `${name}.${prop.name}`));
+  expect(missing).toEqual([]);
 });

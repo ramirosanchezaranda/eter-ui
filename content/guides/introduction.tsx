@@ -6,8 +6,8 @@ export default function Introduction() {
     <>
       <p>
         eter-ui is an open-source set of React components for AI interfaces: messages, a composer,
-        reasoning, tool approvals and sources. You add them with the shadcn CLI, so the code lands in
-        your project and you can change any line of it.
+        reasoning, tool calls, approvals and sources. You add them with the shadcn CLI, so the code lands
+        in your project and you can change any line of it.
       </p>
 
       <h2 id="why">Why another chat kit</h2>
@@ -17,20 +17,24 @@ export default function Introduction() {
         gesture has a button or a keyboard alternative, and motion follows the reduced-motion setting.
       </p>
 
-      <h2 id="status">Status</h2>
+      <h2 id="demo">See them together</h2>
       <p>
-        eter-ui is being built in public. Each component moves from <em>Planned</em> to{" "}
-        <em>In progress</em> to <em>Ready</em>, and its page here shows where it is. The work is
-        tracked in issues and pull requests on <a href={site.repo}>GitHub</a>.
+        The <Link href="/demo">demo</Link> is a chat made with all of them: it thinks, searches these docs,
+        asks before it acts and links its sources. Its{" "}
+        <a href={`${site.repo}/tree/main/components/demo`}>code</a> is a good place to copy from.
       </p>
 
-      <h2 id="stack">Stack</h2>
+      <h2 id="stack">What they need</h2>
       <ul>
-        <li>React 19 and TypeScript in strict mode.</li>
-        <li>Tailwind CSS v4 and the shadcn registry.</li>
-        <li>Radix UI for accessible primitives.</li>
-        <li>Motion for springs and gestures.</li>
-        <li>Vercel AI SDK and the Claude API for the live demo.</li>
+        <li>React 19 and Tailwind CSS v4, in a project set up with shadcn.</li>
+        <li>
+          Two packages, which the CLI installs: <code>motion</code> for the springs and{" "}
+          <code>lucide-react</code> for the icons.
+        </li>
+        <li>
+          No particular model or SDK: they take plain props. The names match the Vercel AI SDK where they
+          can, so <code>Composer</code> takes the status of <code>useChat</code> as it is.
+        </li>
       </ul>
 
       <h2 id="next">Next steps</h2>

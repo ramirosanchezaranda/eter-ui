@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/code-block";
+import { site } from "@/lib/site";
 
 const springs = [
   { name: "Snappy", stiffness: 420, damping: 20, use: "Answers to a pinch, the send button." },
@@ -16,8 +17,9 @@ export default function Principles() {
         Surfaces carry a notch: a corner cut out where an avatar, a button or a tab sits. The notch on
         this page holds the edit button. It is drawn with CSS <code>clip-path: shape()</code> on a
         background layer, so focus rings and content are never clipped. Browsers without{" "}
-        <code>shape()</code> show a plain rounded card.
+        <code>shape()</code> show a plain rounded card. To use the shape in your own surfaces:
       </p>
+      <CodeBlock code={`npx shadcn@latest add ${site.url}/r/notched.json`} />
 
       <h2 id="depth">Depth</h2>
       <p>
