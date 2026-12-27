@@ -1,0 +1,60 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, test } from "vitest";
+import registry from "./registry.json";
+
+/*
+ * registry.json is written by hand, so these tests check it against the code: a file or a
+ * dependency left out would only show up in the project of whoever installs the component.
+ */
+type Item = (typeof registry.items)[number] & { files?: { path: string }[] } & {
+  dependencies?: string[];
+  registryDependencies?: string[];
+};
+const items = registry.items as Item[];
+const nameOf = (url: string) => path.basename(url, ".json");
+
+// Tests and stories stay here; everything else in registry/ is meant to be installed.
+const source = readdirSync("registry/eter", { recursive: true, encoding: "utf8" })
+  .filter((file) => /\.tsx?$/.test(file) && !/\.(stories|test)\.tsx?$/.test(file))
+  .map((file) => path.posix.join("registry/eter", file.replaceAll(path.sep, "/")));
+
+test("every file belongs to exactly one item", () => {
+  const listed = items.flatMap((item) => (item.files ?? []).map((file) => file.path));
+  expect(listed.sort()).toEqual(source.sort());
+});
+
+test.each(items.filter((item) => item.files))("$name brings everything it imports", (item) => {
+  const imports = item.files!.flatMap((file) =>
+    [...readFileSync(file.path, "utf8").matchAll(/from "([^"]+)"/g)].map(([, specifier]) => specifier),
+  );
+  const packages = imports.filter((specifier) => /^[a-z]/.test(specifier)).map((specifier) => specifier.split("/")[0]);
+  const siblings = imports.filter((specifier) => specifier.startsWith("@/registry/")).map((specifier) => specifier.split("/")[3]);
+
+  expect([...new Set(packages)].filter((name) => name !== "react").sort()).toEqual([...(item.dependencies ?? [])].sort());
+  // Tokens are used in class names and not imported, so they're checked below.
+  expect([...new Set(siblings)].sort()).toEqual(
+    (item.registryDependencies ?? []).map(nameOf).filter((name) => name !== "tokens").sort(),
+  );
+});
+
+test("the tokens people install are the ones on this site", () => {
+  const css = readFileSync("app/globals.css", "utf8").replace(/\s+/g, " ");
+  const { cssVars } = items.find((item) => item.name === "tokens") as unknown as {
+    cssVars: Record<"theme" | "light" | "dark", Record<string, string>>;
+  };
+  for (const [name, value] of [...Object.entries(cssVars.theme), ...Object.entries(cssVars.light)]) {
+    expect(css).toContain(`--${name}: ${value};`);
+  }
+});
+
+test("items that use a token depend on the tokens", () => {
+  const usesTokens = (item: Item) =>
+    item.files?.some((file) =>
+      /(bg|text|border|fill|shadow)-brand|var\(--(brand|glow)\)|shadow-(notch|well)|animate-silver/.test(readFileSync(file.path, "utf8")),
+    );
+  const missing = items.filter(
+    (item) => usesTokens(item) && !(item.registryDependencies ?? []).map(nameOf).includes("tokens"),
+  );
+  expect(missing.map((item) => item.name)).toEqual([]);
+});

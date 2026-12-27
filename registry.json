@@ -1,0 +1,407 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "eter-ui",
+  "homepage": "https://eter-ui.vercel.app",
+  "items": [
+    {
+      "name": "message",
+      "type": "registry:component",
+      "title": "Message",
+      "description": "A chat message. Pinch it to switch between the full answer, its steps and a summary.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/notched.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/message/message.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/message/message.tsx"
+        },
+        {
+          "path": "registry/eter/message/conversation.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/message/conversation.tsx"
+        },
+        {
+          "path": "registry/eter/message/versions.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/message/versions.tsx"
+        },
+        {
+          "path": "registry/eter/message/levels.ts",
+          "type": "registry:component",
+          "target": "@components/eter/message/levels.ts"
+        },
+        {
+          "path": "registry/eter/message/animated-height.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/message/animated-height.tsx"
+        },
+        {
+          "path": "registry/eter/message/streamed-text.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/message/streamed-text.tsx"
+        },
+        {
+          "path": "registry/eter/message/use-pinch.ts",
+          "type": "registry:component",
+          "target": "@components/eter/message/use-pinch.ts"
+        }
+      ]
+    },
+    {
+      "name": "message-actions",
+      "type": "registry:component",
+      "title": "Message Actions",
+      "description": "What you can do with an answer: one drop that splits into several.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/neck.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/message-actions/message-actions.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/message-actions/message-actions.tsx"
+        }
+      ]
+    },
+    {
+      "name": "composer",
+      "type": "registry:component",
+      "title": "Composer",
+      "description": "The input where people write to the model, with send and stop.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/live-drop.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/composer/composer.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/composer/composer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "thinking",
+      "type": "registry:component",
+      "title": "Thinking",
+      "description": "Shows the model reasoning as a trail of thoughts, then folds it into one line.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/notched.json",
+        "https://eter-ui.vercel.app/r/live-drop.json",
+        "https://eter-ui.vercel.app/r/rolling-number.json",
+        "https://eter-ui.vercel.app/r/silver-shimmer.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/thinking/thinking.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/thinking/thinking.tsx"
+        }
+      ]
+    },
+    {
+      "name": "steps",
+      "type": "registry:component",
+      "title": "Steps",
+      "description": "An agent's steps on a rail. Each finished step sends a drop down to the next one.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/steps/steps.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/steps/steps.tsx"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:component",
+      "title": "Tool Call",
+      "description": "A tool call that starts as a pill and stretches into a card when results arrive.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/live-drop.json",
+        "https://eter-ui.vercel.app/r/silver-shimmer.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/tool-call/tool-call.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/tool-call/tool-call.tsx"
+        }
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:component",
+      "title": "Approval Card",
+      "description": "Asks a person to approve an action before an agent runs it.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/notched.json",
+        "https://eter-ui.vercel.app/r/live-drop.json",
+        "https://eter-ui.vercel.app/r/silver-shimmer.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/approval-card/approval-card.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/approval-card/approval-card.tsx"
+        },
+        {
+          "path": "registry/eter/approval-card/approval-queue.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/approval-card/approval-queue.tsx"
+        },
+        {
+          "path": "registry/eter/approval-card/slide-to-approve.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/approval-card/slide-to-approve.tsx"
+        }
+      ]
+    },
+    {
+      "name": "sources",
+      "type": "registry:component",
+      "title": "Sources",
+      "description": "The links behind an answer. Pull one until it breaks off and it stays as a card.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json",
+        "https://eter-ui.vercel.app/r/neck.json",
+        "https://eter-ui.vercel.app/r/notched.json",
+        "https://eter-ui.vercel.app/r/silver-shimmer.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/sources/sources.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/sources/sources.tsx"
+        },
+        {
+          "path": "registry/eter/sources/source-item.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/sources/source-item.tsx"
+        },
+        {
+          "path": "registry/eter/sources/pinned-source.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/sources/pinned-source.tsx"
+        },
+        {
+          "path": "registry/eter/sources/site-name.ts",
+          "type": "registry:component",
+          "target": "@components/eter/sources/site-name.ts"
+        }
+      ]
+    },
+    {
+      "name": "live-drop",
+      "type": "registry:component",
+      "title": "Live Drop",
+      "description": "The AI's presence: it breathes, thinks, listens, speaks, and turns into a sparkle when it's done.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json",
+        "https://eter-ui.vercel.app/r/springs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/live-drop/live-drop.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/live-drop/live-drop.tsx"
+        }
+      ]
+    },
+    {
+      "name": "rolling-number",
+      "type": "registry:component",
+      "title": "Rolling Number",
+      "description": "A number whose digits roll like a counter when the value changes.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/springs.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/rolling-number/rolling-number.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/rolling-number/rolling-number.tsx"
+        }
+      ]
+    },
+    {
+      "name": "silver-shimmer",
+      "type": "registry:component",
+      "title": "Silver Shimmer",
+      "description": "Text in halftone silver with a light sweeping across, for states in progress.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/silver-shimmer/silver-shimmer.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/silver-shimmer/silver-shimmer.tsx"
+        }
+      ]
+    },
+    {
+      "name": "notched",
+      "type": "registry:component",
+      "title": "Notched",
+      "description": "A surface with its top-right corner cut out, for a button or an avatar.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/tokens.json"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/notched/notched.tsx",
+          "type": "registry:component",
+          "target": "@components/eter/notched/notched.tsx"
+        }
+      ]
+    },
+    {
+      "name": "springs",
+      "type": "registry:lib",
+      "title": "Springs",
+      "description": "The springs, the reveal curve and the blur ending every component uses.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "registry/eter/springs/springs.ts",
+          "type": "registry:component",
+          "target": "@components/eter/springs/springs.ts"
+        }
+      ]
+    },
+    {
+      "name": "neck",
+      "type": "registry:lib",
+      "title": "Neck",
+      "description": "The neck between two drops that are coming apart, as an SVG path.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "files": [
+        {
+          "path": "registry/eter/neck/neck.ts",
+          "type": "registry:component",
+          "target": "@components/eter/neck/neck.ts"
+        }
+      ]
+    },
+    {
+      "name": "tokens",
+      "type": "registry:theme",
+      "title": "Tokens",
+      "description": "The few CSS variables eter-ui adds to yours: the accent, two shadows, a well and an animation.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "cssVars": {
+        "theme": {
+          "shadow-brand": "0 1px 2px 0 rgb(217 58 16 / 0.35), 0 10px 24px -6px rgb(255 74 28 / 0.55)",
+          "shadow-notch": "0 1px 2px rgb(17 17 19 / 0.05), 0 8px 28px rgb(17 17 19 / 0.07), 0 24px 64px rgb(17 17 19 / 0.08)",
+          "inset-shadow-well": "inset 0 1px 3px 0 rgb(17 17 19 / 0.08), inset 0 0 0 1px rgb(17 17 19 / 0.02)",
+          "animate-silver-sweep": "silver-sweep 2s linear infinite"
+        },
+        "light": {
+          "brand": "#ff4a1c",
+          "brand-foreground": "#111113",
+          "glow": "#82aaff"
+        },
+        "dark": {
+          "brand": "#ff4a1c",
+          "brand-foreground": "#111113",
+          "glow": "#82aaff"
+        }
+      },
+      "css": {
+        "@keyframes silver-sweep": {
+          "to": {
+            "background-position": "-50% 0, 0 0, 0 0"
+          }
+        }
+      }
+    },
+    {
+      "name": "all",
+      "type": "registry:item",
+      "title": "Everything",
+      "description": "Every eter-ui component at once.",
+      "author": "Ramiro Sánchez Aranda <https://github.com/ramirosanchezaranda>",
+      "registryDependencies": [
+        "https://eter-ui.vercel.app/r/message.json",
+        "https://eter-ui.vercel.app/r/message-actions.json",
+        "https://eter-ui.vercel.app/r/composer.json",
+        "https://eter-ui.vercel.app/r/thinking.json",
+        "https://eter-ui.vercel.app/r/steps.json",
+        "https://eter-ui.vercel.app/r/tool-call.json",
+        "https://eter-ui.vercel.app/r/approval-card.json",
+        "https://eter-ui.vercel.app/r/sources.json"
+      ]
+    }
+  ]
+}
