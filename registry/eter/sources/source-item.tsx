@@ -15,6 +15,8 @@ const IS_A_TAP = 8; // px: less than this opens the link
 
 type SourceItemProps = {
   source: Source;
+  /** What to call it: its site, or its title. */
+  name: string;
   number: number;
   /** Shared with the pinned card, so the drop can fly between the two. */
   dropId: string;
@@ -25,8 +27,7 @@ type SourceItemProps = {
 };
 
 /* One source: a chip, or a row when the list is open. Pull it and its drop stretches out. */
-export function SourceItem({ source, number, dropId, open, pinned, reduce, onPinnedChange }: SourceItemProps) {
-  const site = siteName(source.url);
+export function SourceItem({ source, name, number, dropId, open, pinned, reduce, onPinnedChange }: SourceItemProps) {
   const start = useRef<{ x: number; y: number } | null>(null);
   const pulled = useRef(false);
   const [stretching, setStretching] = useState(false);
@@ -93,7 +94,7 @@ export function SourceItem({ source, number, dropId, open, pinned, reduce, onPin
         reduce ? { duration: 0 } : { ...springs.soft, delay: (number - 1) * 0.05, layout: springs.soft }
       }
       style={{ borderRadius: 18 }}
-      className={cn("relative m-0 flex items-center bg-card shadow-sm", stretching && "z-10")}
+      className={cn("relative m-0 flex max-w-full items-center bg-card shadow-sm", stretching && "z-10")}
     >
       <a
         href={source.url}
@@ -142,8 +143,10 @@ export function SourceItem({ source, number, dropId, open, pinned, reduce, onPin
           </motion.span>
         </span>
         <motion.span layout={reduce ? false : "position"} className="flex min-w-0 flex-col">
-          {open ? <span className="truncate font-medium">{source.title ?? site}</span> : null}
-          <span className={cn("truncate", open && "text-xs text-muted-foreground")}>{site}</span>
+          {open ? <span className="truncate font-medium">{source.title ?? name}</span> : null}
+          <span className={cn("truncate", open && "text-xs text-muted-foreground")}>
+            {open ? siteName(source.url) : name}
+          </span>
         </motion.span>
         <span className="sr-only"> (opens in a new tab)</span>
       </a>
@@ -155,7 +158,7 @@ export function SourceItem({ source, number, dropId, open, pinned, reduce, onPin
           className="mr-1.5 grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {pinned ? <PinOff aria-hidden className="size-4" /> : <Pin aria-hidden className="size-4" />}
-          <span className="sr-only">Pin {site}</span>
+          <span className="sr-only">Pin {name}</span>
         </button>
       ) : null}
     </motion.li>

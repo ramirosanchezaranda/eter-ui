@@ -7,11 +7,17 @@ import { springs } from "@/registry/eter/springs/springs";
 import { siteName } from "./site-name";
 import type { Source } from "./sources";
 
-type PinnedSourceProps = { source: Source; number: number; dropId: string; reduce: boolean; onUnpin: () => void };
+type PinnedSourceProps = {
+  source: Source;
+  name: string;
+  number: number;
+  dropId: string;
+  reduce: boolean;
+  onUnpin: () => void;
+};
 
 /* The source as a card. The drop that broke off is now the button in the notch. */
-export function PinnedSource({ source, number, dropId, reduce, onUnpin }: PinnedSourceProps) {
-  const site = siteName(source.url);
+export function PinnedSource({ source, name, number, dropId, reduce, onUnpin }: PinnedSourceProps) {
   return (
     <div className="pb-3">
       <Notched as="article" className="rounded-3xl px-5 pt-4 pb-5 [--notch-n:48px] [--notch-r:20px]">
@@ -34,11 +40,11 @@ export function PinnedSource({ source, number, dropId, reduce, onUnpin }: Pinned
           >
             <PinOff aria-hidden className="size-4" />
           </motion.span>
-          <span className="sr-only">Unpin {site}</span>
+          <span className="sr-only">Unpin {name}</span>
         </button>
         {/* Tall enough to clear the notch, so the text below can use the full width. */}
         <p className="m-0 flex h-7 items-start font-mono text-[11px] tracking-wider text-muted-foreground uppercase">
-          {number} · {site}
+          {number} · {siteName(source.url)}
         </p>
         <a
           href={source.url}
@@ -46,7 +52,7 @@ export function PinnedSource({ source, number, dropId, reduce, onUnpin }: Pinned
           rel="noreferrer"
           className="inline-flex items-center gap-1 font-medium no-underline underline-offset-4 hover:underline"
         >
-          {source.title ?? site}
+          {source.title ?? name}
           <ArrowUpRight aria-hidden className="size-4 shrink-0" />
           <span className="sr-only"> (opens in a new tab)</span>
         </a>

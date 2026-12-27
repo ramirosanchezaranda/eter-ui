@@ -51,6 +51,14 @@ export function Sources({
   const [ownPinned, setOwnPinned] = useState<string[]>([]);
   const [announcement, setAnnouncement] = useState("");
 
+  // A source goes by its site. When several come from the same one, by its title.
+  const sites = items.map((item) => siteName(item.url));
+  const nameOf = (source: Source) => {
+    const site = siteName(source.url);
+    const repeated = sites.filter((other) => other === site).length > 1;
+    return (repeated && source.title) || site;
+  };
+
   const pinned = controlledPinned ?? ownPinned;
   // A single one left over is shown: "+1" would take the same room.
   const visible = open || items.length <= CHIPS + 1 ? items : items.slice(0, CHIPS);
@@ -60,7 +68,7 @@ export function Sources({
     const next = pin ? [...pinned, source.url] : pinned.filter((url) => url !== source.url);
     if (controlledPinned === undefined) setOwnPinned(next);
     onPinnedChange?.(next);
-    setAnnouncement(`${pin ? "Pinned" : "Unpinned"} ${siteName(source.url)}`);
+    setAnnouncement(`${pin ? "Pinned" : "Unpinned"} ${nameOf(source)}`);
   }
 
   return (
@@ -80,6 +88,7 @@ export function Sources({
               >
                 <PinnedSource
                   source={source}
+                  name={nameOf(source)}
                   number={index + 1}
                   dropId={`${id}-${source.url}`}
                   reduce={reduce}
@@ -134,6 +143,7 @@ export function Sources({
             <SourceItem
               key={source.url}
               source={source}
+              name={nameOf(source)}
               number={index + 1}
               dropId={`${id}-${source.url}`}
               open={open}

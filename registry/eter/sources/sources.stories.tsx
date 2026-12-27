@@ -46,6 +46,22 @@ export const Chips: Story = {
   },
 };
 
+export const SameSite: Story = {
+  args: {
+    items: [
+      { url: "https://eter-ui.vercel.app/docs/installation", title: "Installation" },
+      { url: "https://eter-ui.vercel.app/docs/theming", title: "Theming" },
+      { url: "https://www.w3.org/TR/WCAG22/", title: "Web Content Accessibility Guidelines 2.2" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    // Two chips with the same name wouldn't say much, so those two go by their titles.
+    await expect(canvas.getByRole("link", { name: /Installation/ })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /Theming/ })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: /w3\.org/ })).toBeVisible();
+  },
+};
+
 export const List: Story = { args: { defaultOpen: true } };
 
 export const Pinned: Story = {
