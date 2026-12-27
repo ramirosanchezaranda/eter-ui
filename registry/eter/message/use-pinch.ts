@@ -1,6 +1,7 @@
 import { animate, useMotionValue, useReducedMotion } from "motion/react";
 import { useEffect, useRef, type RefObject } from "react";
 import { springs } from "@/registry/eter/springs/springs";
+import { followFinger } from "./follow-finger";
 
 type PinchOptions = {
   onPinchIn: () => void; // fingers closer: show less
@@ -44,11 +45,10 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
     const element = ref.current;
     if (!element || !enabled) return;
 
-    const pointers = new Map<number, { x: number; y: number; target: Element }>();
+    const pointers = new Map<number, { x: number; y: number; target: Element; unfollow: () => void }>();
     let start: number | null = null; // distance at the last step
     let landed = 1; // distance when the second finger landed
     let wheel = 0;
-    let gesture = new AbortController(); // its listeners go away when the last finger lifts
 
     const distance = () => {
       const [a, b] = [...pointers.values()];
@@ -57,17 +57,12 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse") return;
-      const target = event.target as Element & GlobalEventHandlers;
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, target });
-      // When the level changes, the text under the finger goes away and the card can get shorter.
-      // From then on Chrome sends the finger's events to whatever is under it, and Safari to
-      // the text that's gone. So it's followed from both; hearing an event twice does nothing.
-      const places: GlobalEventHandlers[] = [window, target];
-      for (const place of places) {
-        place.addEventListener("pointermove", onPointerMove, { signal: gesture.signal });
-        place.addEventListener("pointerup", onPointerEnd, { signal: gesture.signal });
-        place.addEventListener("pointercancel", onPointerEnd, { signal: gesture.signal });
-      }
+      pointers.set(event.pointerId, {
+        x: event.clientX,
+        y: event.clientY,
+        target: event.target as Element,
+        unfollow: followFinger(event, onPointerMove, onPointerEnd),
+      });
       if (pointers.size !== 2) return;
       const [a, b] = [...pointers.values()];
       if (latest.current.accept?.(a.target, b.target) === false) return;
@@ -100,10 +95,6 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
 
     const onPointerEnd = (event: PointerEvent) => {
       pointers.delete(event.pointerId);
-      if (pointers.size === 0) {
-        gesture.abort();
-        gesture = new AbortController();
-      }
       if (pointers.size >= 2 || start === null) return;
       start = null;
       animate(scale, 1, { ...springs.snappy, onComplete: () => willChange.set("auto") });
@@ -126,7 +117,7 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
     element.addEventListener("pointerdown", onPointerDown);
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => {
-      gesture.abort();
+      pointers.forEach(({ unfollow }) => unfollow());
       element.removeEventListener("pointerdown", onPointerDown);
       element.removeEventListener("wheel", onWheel);
     };

@@ -53,6 +53,11 @@
           "path": "registry/eter/message/use-pinch.ts",
           "type": "registry:component",
           "target": "@components/eter/message/use-pinch.ts"
+        },
+        {
+          "path": "registry/eter/message/follow-finger.ts",
+          "type": "registry:component",
+          "target": "@components/eter/message/follow-finger.ts"
         }
       ]
     },

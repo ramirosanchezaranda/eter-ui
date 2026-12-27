@@ -1,9 +1,10 @@
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { cdp } from "vitest/browser";
 import "@/app/globals.css";
+import { middle, swipe, touch, wait, type Point } from "@/lib/testing/touch";
 import { Conversation } from "./conversation";
 import { Message } from "./message";
+import { Versions } from "./versions";
 
 let container: HTMLElement;
 let root: Root;
@@ -21,22 +22,17 @@ afterEach(() => {
 
 const names = () => [...container.querySelectorAll("article")].map((article) => article.ariaLabel);
 
-type Point = { x: number; y: number };
-
-/* The middle of an element, in the coordinates of the page that holds the test's iframe. */
-function middle(element: Element): Point {
-  const box = element.getBoundingClientRect();
-  const frame = window.frameElement?.getBoundingClientRect();
-  return { x: box.x + box.width / 2 + (frame?.x ?? 0), y: box.y + box.height / 2 + (frame?.y ?? 0) };
+/* The last line of a card's text: what goes away first, and ends up outside the card. */
+function lastLine(card: Element): Point {
+  const { x, y } = middle(card);
+  return { x, y: y + card.getBoundingClientRect().height / 2 - 34 };
 }
 
 /*
- * Two real fingers that land on a and b, and move until they're `ratio` times as far apart.
+ * Two fingers land on a and b, and move until they're `ratio` times as far apart.
  * With a pace they take that many milliseconds per step, as people do.
  */
 async function pinch(a: Point, b: Point, ratio: number, pace = 0) {
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: Point[]) =>
-    cdp().send("Input.dispatchTouchEvent", { type, touchPoints: touchPoints.map((point, id) => ({ ...point, id })) });
   const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
   const move = ({ x, y }: Point, k: number) => ({ x: center.x + (x - center.x) * k, y: center.y + (y - center.y) * k });
 
@@ -45,7 +41,7 @@ async function pinch(a: Point, b: Point, ratio: number, pace = 0) {
   for (let step = 1; step <= 6; step++) {
     const k = 1 + ((ratio - 1) * step) / 6;
     await touch("touchMove", [move(a, k), move(b, k)]);
-    if (pace) await new Promise((resolve) => setTimeout(resolve, pace));
+    if (pace) await wait(pace);
   }
   await touch("touchEnd", []);
 }
@@ -62,7 +58,7 @@ test("two fingers on an answer change that answer; on two answers, the whole con
     </Conversation>,
   );
   await expect.poll(() => names().length).toBe(2);
-  await new Promise((resolve) => setTimeout(resolve, 600)); // the messages are still coming in
+  await wait(600); // the messages are still coming in
   const [first, second] = container.querySelectorAll("article");
 
   const on = middle(first);
@@ -85,18 +81,43 @@ test("the fingers can end up outside the card they're pinching", async () => {
     </Message>,
   );
   await expect.poll(() => names().length).toBe(1);
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await wait(600);
 
   const card = container.querySelector("article")!;
-  const { height } = card.getBoundingClientRect();
-  const low = { ...middle(card), y: middle(card).y + height / 2 - 20 };
+  const low = lastLine(card);
   await pinch({ ...low, x: low.x - 80 }, { ...low, x: low.x + 80 }, 0.4, 150);
   await expect.poll(names).toEqual(["Assistant message, summary"]); // two levels with one long pinch
 
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await wait(600);
   const on = middle(card);
   await pinch({ ...on, x: on.x - 60 }, { ...on, x: on.x + 60 }, 2.4, 150);
   await expect.poll(names).toEqual(["Assistant message, full answer"]); // and back
+});
+
+test("after a pinch, one finger still swipes between versions", async () => {
+  const long = "The first answer takes a few lines, because it explains the whole thing from the start. ".repeat(3);
+  root.render(
+    <Versions>
+      <Message role="assistant" summary="The first.">
+        {long}
+      </Message>
+      <Message role="assistant" summary="The second.">
+        {long}
+      </Message>
+    </Versions>,
+  );
+  await expect.poll(() => names().length).toBe(1);
+  await wait(600);
+
+  const card = container.querySelector("article")!;
+  const low = lastLine(card);
+  await pinch({ ...low, x: low.x - 80 }, { ...low, x: low.x + 80 }, 0.6, 150);
+  await expect.poll(names).toEqual(["Assistant message, summary"]);
+  await wait(600);
+
+  const from = middle(card);
+  await swipe(from, { ...from, x: from.x + 120 });
+  await expect.poll(() => container.textContent).toContain("Version 1 of 2");
 });
 
 /* Safari sends the rest of the gesture to the element it began on, even when it's no longer on the page. */
@@ -144,7 +165,7 @@ test("the whole conversation takes its new shape at once", async () => {
     </Conversation>,
   );
   await expect.poll(() => names().length).toBe(2);
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await wait(600);
 
   const articles = [...container.querySelectorAll("article")];
   const heights = articles.map(() => new Set<number>());

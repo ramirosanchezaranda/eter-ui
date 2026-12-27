@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { sharp, springs } from "@/registry/eter/springs/springs";
+import { followFinger } from "./follow-finger";
 
 export type VersionsProps = {
   /** One child per version, oldest first. */
@@ -68,7 +69,7 @@ export function Versions({
     const element = ref.current;
     if (!element || count < 2) return;
     const settle = reduce ? { duration: 0 } : springs.elastic;
-    const pointers = new Set<number>();
+    const fingers = new Map<number, () => void>(); // and how to stop hearing each one
     let start: { x: number; y: number } | null = null;
     let last = { x: 0, t: 0 };
     let velocity = 0;
@@ -82,15 +83,15 @@ export function Versions({
 
     const onDown = (event: PointerEvent) => {
       if (event.pointerType === "mouse") return; // desktop uses the arrows
-      pointers.add(event.pointerId);
-      if (pointers.size > 1) return cancel(); // two fingers: that's a pinch
+      fingers.set(event.pointerId, followFinger(event, onMove, onUp));
+      if (fingers.size > 1) return cancel(); // two fingers: that's a pinch
       start = { x: event.clientX, y: event.clientY };
       last = { x: event.clientX, t: event.timeStamp };
       velocity = 0;
     };
 
     const onMove = (event: PointerEvent) => {
-      if (!start || pointers.size !== 1 || !pointers.has(event.pointerId)) return;
+      if (!start || fingers.size !== 1) return;
       const dx = event.clientX - start.x;
       const dy = event.clientY - start.y;
       if (!swiping) {
@@ -110,9 +111,9 @@ export function Versions({
     };
 
     const onUp = (event: PointerEvent) => {
-      pointers.delete(event.pointerId);
+      fingers.delete(event.pointerId);
       if (!start) return;
-      if (swiping) {
+      if (swiping && event.type === "pointerup") {
         const distance = x.get();
         const { index: current, go: goTo } = latest.current;
         if ((distance < -SWIPE_DISTANCE || velocity < -FLICK_SPEED) && current < count - 1) goTo(current + 1);
@@ -122,14 +123,9 @@ export function Versions({
     };
 
     element.addEventListener("pointerdown", onDown);
-    element.addEventListener("pointermove", onMove);
-    element.addEventListener("pointerup", onUp);
-    element.addEventListener("pointercancel", onUp);
     return () => {
+      fingers.forEach((unfollow) => unfollow());
       element.removeEventListener("pointerdown", onDown);
-      element.removeEventListener("pointermove", onMove);
-      element.removeEventListener("pointerup", onUp);
-      element.removeEventListener("pointercancel", onUp);
     };
   }, [count, reduce, x]);
 
