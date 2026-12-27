@@ -46,11 +46,20 @@ export const WithoutLevels: Story = {
 };
 
 export const SwitchWithTheButton: Story = {
+  render: (args) => (
+    <Conversation>
+      <Message {...args} />
+    </Conversation>
+  ),
   play: async ({ canvas }) => {
+    const card = canvas.getByRole("article");
+    const width = card.offsetWidth;
     const button = canvas.getByRole("button", { name: /Length: Full answer/ });
     await userEvent.click(button); // wraps around to the shortest level
     await expect(await canvas.findByText(summary)).toBeVisible();
     await expect(canvas.getByRole("status")).toHaveTextContent("Showing summary");
+    // Less text, same width: the button is still under the pointer, to press it again.
+    await expect(card.offsetWidth).toBe(width);
   },
 };
 

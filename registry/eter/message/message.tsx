@@ -130,7 +130,9 @@ function AssistantMessage({
       transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
       style={pinchStyle}
       // isolate: a message paints over the shadow of the one before it, not under it.
-      className={cn("isolate max-w-[92%] self-start", className)}
+      // With levels it keeps its width. If it followed the text, the button would move away from
+      // the pointer at each one.
+      className={cn("isolate max-w-[92%] self-start", notched && "w-full", className)}
     >
       <Surface
         notched={notched}
