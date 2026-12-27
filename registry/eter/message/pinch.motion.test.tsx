@@ -68,3 +68,37 @@ test("two fingers on an answer change that answer; on two answers, the whole con
   await pinch(middle(first), middle(second), 0.7);
   await expect.poll(names).toEqual(["Assistant message, steps", "Assistant message, steps"]);
 });
+
+/*
+ * One card grows with a spring. All of them at once repaint every shadow on every frame, and
+ * a weak GPU drops to 13 frames per second. So each card can only have two heights: the old
+ * one and the new one.
+ */
+test("the whole conversation takes its new shape at once", async () => {
+  const long = "A full answer that takes a few lines, because it explains the whole thing from the start. ".repeat(3);
+  root.render(
+    <Conversation zoomable>
+      <Message role="assistant" summary="One.">
+        {long}
+      </Message>
+      <Message role="assistant" summary="Two.">
+        {long}
+      </Message>
+    </Conversation>,
+  );
+  await expect.poll(() => names().length).toBe(2);
+  await new Promise((resolve) => setTimeout(resolve, 600));
+
+  const articles = [...container.querySelectorAll("article")];
+  const heights = articles.map(() => new Set<number>());
+  const look = () => articles.forEach((article, index) => heights[index].add(article.offsetHeight));
+  look();
+  container.querySelector("button")!.click(); // "Summary", the first one of the control
+  const start = performance.now();
+  while (performance.now() - start < 500) {
+    await new Promise(requestAnimationFrame);
+    look();
+  }
+  expect(names()).toEqual(["Assistant message, summary", "Assistant message, summary"]);
+  expect(heights.map((seen) => seen.size)).toEqual([2, 2]);
+});

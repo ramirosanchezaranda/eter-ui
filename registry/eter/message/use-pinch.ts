@@ -23,12 +23,16 @@ const GIVE = 0.06;
  * then the distance resets, so a long pinch can step more than once.
  * Mouse pointers are ignored; trackpads work through ctrl + wheel.
  *
- * Returns the element's scale: it follows the fingers a little, then springs back.
+ * Returns the element's style: it gives a little around the fingers, then springs back.
  */
 export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, options: PinchOptions) {
   const { enabled = true } = options;
   const reduce = useReducedMotion();
   const scale = useMotionValue(1);
+  // Around the fingers. From its middle, a long conversation would move away from under them.
+  const transformOrigin = useMotionValue("50% 50%");
+  // Scaled as a picture, without painting it again on every frame. Only while it moves.
+  const willChange = useMotionValue("auto");
 
   // Keep the latest handlers without re-attaching the listeners on every render.
   const latest = useRef(options);
@@ -54,10 +58,13 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
       if (event.pointerType === "mouse") return;
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, target: event.target as Element });
       if (pointers.size !== 2) return;
-      const [first, second] = [...pointers.values()];
-      if (latest.current.accept?.(first.target, second.target) === false) return;
+      const [a, b] = [...pointers.values()];
+      if (latest.current.accept?.(a.target, b.target) === false) return;
       start = landed = distance();
       scale.stop();
+      willChange.set("transform");
+      const box = element.getBoundingClientRect();
+      transformOrigin.set(`${(a.x + b.x) / 2 - box.x}px ${(a.y + b.y) / 2 - box.y}px`);
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -84,7 +91,7 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
       pointers.delete(event.pointerId);
       if (pointers.size >= 2 || start === null) return;
       start = null;
-      if (!reduce) animate(scale, 1, springs.snappy);
+      animate(scale, 1, { ...springs.snappy, onComplete: () => willChange.set("auto") });
     };
 
     const onWheel = (event: WheelEvent) => {
@@ -113,7 +120,7 @@ export function usePinch<T extends HTMLElement>(ref: RefObject<T | null>, option
       element.removeEventListener("pointercancel", onPointerEnd);
       element.removeEventListener("wheel", onWheel);
     };
-  }, [ref, enabled, reduce, scale]);
+  }, [ref, enabled, reduce, scale, transformOrigin, willChange]);
 
-  return scale;
+  return { scale, transformOrigin, willChange };
 }

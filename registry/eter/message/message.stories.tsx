@@ -181,15 +181,15 @@ export const WholeConversation: Story = {
   },
 };
 
-export const DetailsFoldAway: Story = {
+export const DetailsGoAway: Story = {
   render: () => (
     <Conversation zoomable>
       <Message role="user">How do I run a Next.js app locally?</Message>
-      <div>
-        <ConversationDetail className="pb-3">
+      <div className="flex flex-col gap-3">
+        <ConversationDetail>
           <p className="m-0 w-fit rounded-full bg-card px-4 py-2 text-sm shadow-sm">Found 3 pages</p>
         </ConversationDetail>
-        <ConversationDetail keep className="pb-3">
+        <ConversationDetail keep>
           <p className="m-0 w-fit rounded-full bg-card px-4 py-2 text-sm shadow-sm">Waiting for you</p>
         </ConversationDetail>
         <Message role="assistant" summary={summary} details={steps}>
@@ -201,10 +201,10 @@ export const DetailsFoldAway: Story = {
   play: async ({ canvas }) => {
     const found = canvas.getByText("Found 3 pages");
     await userEvent.click(canvas.getByRole("button", { name: "Summary" }));
-    await waitFor(() => expect(found.closest("[inert]")).toHaveStyle({ height: "0px" }));
-    await expect(canvas.getByText("Waiting for you").closest("[inert]")).toBeNull();
+    await expect(found).not.toBeVisible();
+    await expect(canvas.getByText("Waiting for you")).toBeVisible();
 
     await userEvent.click(canvas.getByRole("button", { name: "Full answer" }));
-    await waitFor(() => expect(found.closest("[inert]")).toBeNull());
+    await expect(found).toBeVisible();
   },
 };

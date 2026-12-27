@@ -38,8 +38,7 @@ test("a question: it searches, answers, links its sources and lets you shorten t
   // From afar, only the question and one line are left.
   await press("Summary");
   await expect.element(page.getByText(/^Run the shadcn CLI/)).toBeVisible();
-  const search = page.getByText("Found 3 pages").first().element().closest("[inert]");
-  await expect.poll(() => search?.getBoundingClientRect().height).toBe(0);
+  await expect.element(page.getByText("Found 3 pages").first()).not.toBeVisible();
 });
 
 test("an action waits for approval, then runs step by step", async () => {

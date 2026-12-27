@@ -49,15 +49,15 @@ export function Answer({ message, working, last, onDecide, onRetry }: AnswerProp
   const sources = pages.filter((page, index) => pages.findIndex(({ url }) => url === page.url) === index);
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-3">
       {thinking || thoughts.length > 0 ? (
-        <ConversationDetail className="pb-3">
+        <ConversationDetail>
           <Thinking status={thinking ? "thinking" : "done"} thoughts={thoughts} className="max-w-md" />
         </ConversationDetail>
       ) : null}
 
       {searches.map((part) => (
-        <ConversationDetail key={part.toolCallId} className="pb-3">
+        <ConversationDetail key={part.toolCallId}>
           <SearchDocs part={part} working={working} />
         </ConversationDetail>
       ))}
@@ -78,7 +78,7 @@ export function Answer({ message, working, last, onDecide, onRetry }: AnswerProp
       ) : null}
 
       {text && !working ? (
-        <ConversationDetail className="flex flex-col items-start gap-3 pt-3">
+        <ConversationDetail className="flex flex-col items-start gap-3">
           {sources.length > 0 ? (
             <Sources items={sources.map(({ url, title, description }) => ({ url, title, snippet: description }))} />
           ) : null}
@@ -115,7 +115,7 @@ type OpenIssueProps = { part: PartOf<"tool-openIssue"> } & Pick<AnswerProps, "wo
 function OpenIssue({ part, working, last, onDecide }: OpenIssueProps) {
   if (part.state === "input-streaming" || part.state === "input-available") {
     return working ? (
-      <ConversationDetail className="pb-3">
+      <ConversationDetail>
         <ToolCall status="running" label="Writing the issue" />
       </ConversationDetail>
     ) : null;
@@ -128,7 +128,7 @@ function OpenIssue({ part, working, last, onDecide }: OpenIssueProps) {
 
   return (
     <>
-      <ConversationDetail keep={status === "pending"} className="pb-3">
+      <ConversationDetail keep={status === "pending"}>
         <ApprovalCard
           className="max-w-md"
           status={status}
@@ -144,7 +144,7 @@ function OpenIssue({ part, working, last, onDecide }: OpenIssueProps) {
         />
       </ConversationDetail>
       {steps.length > 0 ? (
-        <ConversationDetail className="pb-3">
+        <ConversationDetail>
           <div className="isolate max-w-md rounded-3xl bg-card p-5 shadow-md">
             <Steps
               // Stopped halfway, no step is active anymore.

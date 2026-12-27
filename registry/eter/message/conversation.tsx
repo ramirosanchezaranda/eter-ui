@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { collapse, springs } from "@/registry/eter/springs/springs";
+import { collapse } from "@/registry/eter/springs/springs";
 import { ConversationLevel, LEVELS, ORDER, type MessageLevel } from "./levels";
 import { usePinch } from "./use-pinch";
 
@@ -18,6 +18,10 @@ export type ConversationProps = {
 /*
  * The list of messages. When it's zoomable, a pinch that lands on two different
  * messages changes them all: from full answers to one line each, and back.
+ *
+ * They take their new shape at once. One card can grow with a spring, but a screen full of
+ * them repaints every shadow on every frame, and a weak phone drops to 13 frames per
+ * second. What moves is small: each orange drop flies to its new place.
  */
 export function Conversation({ children, zoomable = false, className }: ConversationProps) {
   const reduce = useReducedMotion();
@@ -25,6 +29,7 @@ export function Conversation({ children, zoomable = false, className }: Conversa
   const ref = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<{ level: MessageLevel; change: number }>({ level: "full", change: 0 });
 
+  // Also when it's the same level: it brings back the messages that went their own way.
   const setLevel = (level: MessageLevel) => setZoom({ level, change: zoom.change + 1 });
 
   function step(direction: -1 | 1) {
@@ -32,7 +37,7 @@ export function Conversation({ children, zoomable = false, className }: Conversa
     if (next) setLevel(next);
   }
 
-  const scale = usePinch(ref, {
+  const pinchStyle = usePinch(ref, {
     onPinchIn: () => step(-1),
     onPinchOut: () => step(1),
     // Two fingers on the same answer change that answer, not the conversation.
@@ -65,7 +70,7 @@ export function Conversation({ children, zoomable = false, className }: Conversa
               {zoom.level === level ? (
                 <motion.span
                   layoutId={`${id}-level`}
-                  transition={reduce ? { duration: 0 } : springs.snappy}
+                  transition={reduce ? { duration: 0 } : collapse} // no bounce: it would leave the track
                   style={{ borderRadius: 999 }}
                   className="absolute inset-0 -z-10 bg-primary"
                 />
@@ -80,7 +85,7 @@ export function Conversation({ children, zoomable = false, className }: Conversa
         ref={ref}
         role="log"
         aria-label="Conversation"
-        style={{ scale }}
+        style={pinchStyle}
         className={cn("flex flex-col gap-4", zoomable && "touch-pan-y")}
       >
         <ConversationLevel value={zoomable ? zoom : null}>{children}</ConversationLevel>
@@ -96,7 +101,7 @@ export function Conversation({ children, zoomable = false, className }: Conversa
 }
 
 export type ConversationDetailProps = {
-  /** What folds away in a summary: reasoning, tool calls, sources. */
+  /** What goes away in a summary: reasoning, tool calls, sources. */
   children: ReactNode;
   /** Stays in every level: it's waiting for the person, like an approval. */
   keep?: boolean;
@@ -104,27 +109,14 @@ export type ConversationDetailProps = {
 };
 
 /*
- * For what surrounds the answers: reasoning, tool calls, sources. In a zoomable
- * conversation it folds away at the summary level, so only questions and answers
- * are left. Give it padding instead of a gap around it: the padding folds too.
+ * For what surrounds the answers. In a zoomable conversation it goes away at the
+ * summary level, so only questions and answers are left.
  */
 export function ConversationDetail({ children, keep = false, className }: ConversationDetailProps) {
-  const reduce = useReducedMotion();
-  const folded = useContext(ConversationLevel)?.level === "summary" && !keep;
+  const away = useContext(ConversationLevel)?.level === "summary" && !keep;
   return (
-    <motion.div
-      inert={folded}
-      initial={false}
-      animate={
-        folded
-          ? { height: 0, opacity: 0, overflow: "hidden" }
-          : // Clipped only while it moves: shadows and gestures need the room outside.
-            { height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }
-      }
-      transition={reduce ? { duration: 0 } : { height: collapse, opacity: { duration: 0.2 } }}
-    >
-      {/* flow-root keeps children's margins inside, so the fold ends at 0. */}
-      <div className={cn("flow-root", className)}>{children}</div>
-    </motion.div>
+    <div hidden={away} className={className}>
+      {children}
+    </div>
   );
 }

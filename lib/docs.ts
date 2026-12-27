@@ -72,7 +72,7 @@ import { Message } from "@/components/eter/message/message";
         "Three levels: summary, steps, full answer. A message only offers the levels it has content for.",
         "Versions: regenerated answers, one at a time, inside <Versions>.",
         "Whole conversation: with zoomable, every answer changes at once and questions shrink to one line.",
-        "Details: reasoning, tool calls and sources inside <ConversationDetail> fold away in a summary.",
+        "Details: reasoning, tool calls and sources inside <ConversationDetail> go away in a summary.",
       ],
       motion: [
         "Enters with a spring pop and a short blur fade.",
@@ -80,6 +80,7 @@ import { Message } from "@/components/eter/message/message";
         "When the answer ends, the drop flies into the notch and becomes the level button.",
         "Versions slide sideways with elastic edges; the active dot stretches as you pull.",
         "Switching levels crossfades the text and springs the height (Soft).",
+        "When the whole conversation switches, the cards take their new shape at once and each drop flies to its new notch.",
         "While you pinch, the card gives a little under your fingers, 6% at most, then springs back (Snappy).",
       ],
       gesture: {

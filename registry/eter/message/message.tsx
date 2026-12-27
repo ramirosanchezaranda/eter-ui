@@ -50,9 +50,7 @@ function UserMessage({ children, className }: MessageProps) {
         className,
       )}
     >
-      <AnimatedHeight>
-        <p className={cn("m-0", short ? "truncate" : "whitespace-pre-wrap")}>{children}</p>
-      </AnimatedHeight>
+      <p className={cn("m-0", short ? "truncate" : "whitespace-pre-wrap")}>{children}</p>
     </motion.div>
   );
 }
@@ -77,9 +75,12 @@ function AssistantMessage({
   // When the whole conversation changes level this message follows, and it can still go its own way after.
   const conversation = useContext(ConversationLevel);
   const [followed, setFollowed] = useState(conversation?.change);
+  // True if its last change came from the conversation: then it takes its new shape at once.
+  const [together, setTogether] = useState(false);
   if (conversation && conversation.change !== followed) {
     setFollowed(conversation.change);
     setOwnLevel(conversation.level);
+    setTogether(true);
   }
 
   // Only the levels this message has content for.
@@ -97,6 +98,7 @@ function AssistantMessage({
   function changeLevel(next: MessageLevel) {
     if (next === level) return;
     if (controlledLevel === undefined) setOwnLevel(next);
+    setTogether(false);
     onLevelChange?.(next);
     setAnnouncement(`Showing ${LEVELS[next].label.toLowerCase()}`);
   }
@@ -106,7 +108,7 @@ function AssistantMessage({
     if (index >= 0 && index < available.length) changeLevel(available[index]);
   }
 
-  const scale = usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
+  const pinchStyle = usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
 
   function onKeyDown(event: KeyboardEvent) {
     if (!canZoom || event.target !== event.currentTarget) return;
@@ -126,7 +128,7 @@ function AssistantMessage({
       initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(8px)" }}
       animate={{ opacity: 1, y: 0, scale: 1, ...sharp }}
       transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
-      style={{ scale }}
+      style={pinchStyle}
       // isolate: a message paints over the shadow of the one before it, not under it.
       className={cn("isolate max-w-[92%] self-start", className)}
     >
@@ -178,11 +180,13 @@ function AssistantMessage({
           </>
         ) : null}
 
-        <AnimatedHeight immediate={streaming}>
-          <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatedHeight immediate={streaming || together}>
+          {/* A new key when the conversation changes: the old text goes at once and the new one fades in,
+              without the blur. One card with it is fine; a screen full of them isn't. */}
+          <AnimatePresence key={followed} mode="popLayout" initial={together && hasLevels}>
             <motion.div
               key={level}
-              initial={{ opacity: 0, filter: "blur(6px)" }}
+              initial={{ opacity: 0, filter: together ? "none" : "blur(6px)" }}
               animate={{ opacity: 1, ...sharp }}
               exit={{ opacity: 0, filter: "blur(6px)" }}
               transition={{ duration: reduce ? 0 : 0.25 }}
