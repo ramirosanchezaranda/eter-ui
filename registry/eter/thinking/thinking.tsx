@@ -8,7 +8,7 @@ import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { Notched } from "@/registry/eter/notched/notched";
 import { RollingNumber } from "@/registry/eter/rolling-number/rolling-number";
 import { SilverShimmer } from "@/registry/eter/silver-shimmer/silver-shimmer";
-import { sharp, springs } from "@/registry/eter/springs/springs";
+import { collapse, sharp, springs } from "@/registry/eter/springs/springs";
 
 export type ThinkingProps = {
   status: "thinking" | "done";
@@ -22,10 +22,6 @@ export type ThinkingProps = {
 
 const TRAIL = 3; // thoughts visible while thinking; older ones have floated away
 const PULL_TO_TOGGLE = 40; // px
-
-// For heights that close to 0. The Soft spring overshoots, and past 0 that means a negative
-// height: the browser ignores it and the card freezes, then jumps. More damping, no overshoot.
-const collapse = { ...springs.soft, damping: 36 };
 
 export function Thinking({ status, thoughts, duration, defaultOpen = false, className }: ThinkingProps) {
   const reduce = useReducedMotion() ?? false;
