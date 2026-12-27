@@ -70,6 +70,7 @@ async function* reply(prompt: Prompt): AsyncGenerator<Part> {
       result.toolName === "openIssue"
         ? afterTheIssue(result.output.type !== "execution-denied")
         : (written ?? fromTheDocs(result.output.type === "json" ? (result.output.value as unknown as Page[]) : []));
+    await wait(700); // a model takes a moment to start again
     yield* write(text);
     yield* callTool("shortenAnswer", { summary: shorter.summary, steps: shorter.steps });
     return yield finish("tool-calls");
