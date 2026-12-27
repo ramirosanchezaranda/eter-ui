@@ -62,6 +62,8 @@ export const RejectWithTheKeyboard: Story = {
     await expect(args.onReject).toHaveBeenCalledOnce();
     await expect(args.onApprove).not.toHaveBeenCalled();
     await expect(canvas.getByRole("status")).toHaveTextContent("Rejected: Send the email to Dana");
+    // The buttons fold away, so the card keeps the focus.
+    await expect(canvas.getByRole("group", { name: "Send the email to Dana" })).toHaveFocus();
   },
 };
 

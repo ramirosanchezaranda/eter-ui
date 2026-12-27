@@ -2,7 +2,7 @@
 
 import { motion, useDragControls, useIsPresent, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { X } from "lucide-react";
-import { createContext, useContext, useId, useState, type ReactNode } from "react";
+import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { Notched } from "@/registry/eter/notched/notched";
@@ -56,6 +56,7 @@ export function ApprovalCard({
 }: ApprovalCardProps) {
   const reduce = useReducedMotion() ?? false;
   const id = useId();
+  const card = useRef<HTMLDivElement>(null);
   const announceInQueue = useContext(QueueContext);
   const queued = announceInQueue !== null;
 
@@ -71,6 +72,9 @@ export function ApprovalCard({
     if (!pending) return;
     setDecision(next);
     announceInQueue?.(`${LABEL[next]}: ${title}`);
+    // The buttons are about to fold away. If one has the focus, the card takes it; in a queue
+    // it goes to the next card.
+    if (!queued && card.current?.contains(document.activeElement)) card.current.focus({ preventScroll: true });
     if (next === "approved") onApprove?.();
     else onReject?.();
   }
@@ -124,6 +128,7 @@ export function ApprovalCard({
         className={cn(queued && "touch-pan-y select-none")}
       >
         <Notched
+          ref={card}
           role="group"
           aria-labelledby={`${id}-title`}
           tabIndex={-1}
