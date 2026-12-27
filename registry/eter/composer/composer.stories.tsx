@@ -58,6 +58,13 @@ export const Error: Story = {
   },
 };
 
+export const ErrorWithAReason: Story = {
+  args: { status: "error", error: "Too many messages. Try again in a few minutes.", initialValue: "Summarize this thread." },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("alert")).toHaveTextContent("Too many messages");
+  },
+};
+
 export const FocusMode: Story = { args: { defaultExpanded: true } };
 
 export const EnterSends: Story = {

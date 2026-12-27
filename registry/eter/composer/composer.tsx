@@ -25,6 +25,8 @@ export type ComposerProps = {
   /** Stops the response. Without it, the stop button doesn't show. */
   onStop?: () => void;
   status?: ComposerStatus;
+  /** What went wrong, for the "error" status. */
+  error?: string;
   placeholder?: string;
   /** Accessible name of the text field. */
   label?: string;
@@ -45,6 +47,7 @@ export function Composer({
   onSubmit,
   onStop,
   status = "ready",
+  error = "Something went wrong. Send again to retry.",
   placeholder = "Ask anything",
   label = "Message",
   defaultExpanded = false,
@@ -160,7 +163,7 @@ export function Composer({
 
       {status === "error" ? (
         <p id={`${id}-error`} role="alert" className="px-5 text-sm text-destructive">
-          Something went wrong. Send again to retry.
+          {error}
         </p>
       ) : null}
 
