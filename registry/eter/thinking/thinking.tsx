@@ -98,8 +98,9 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
             exit={
               reduce
                 ? { opacity: 0, height: 0 }
-                : // Folding into the notch: up and to the right, shrinking, gone.
-                  { opacity: 0, height: 0, scale: 0.3, x: 60, y: -24, filter: "blur(6px)" }
+                : // Folding into the notch: it shrinks towards the drop, just above its corner. Never
+                  // past the card's edge: on a phone that would make the page wider than the screen.
+                  { opacity: 0, height: 0, scale: 0.3, y: -40, filter: "blur(6px)" }
             }
             transition={reduce ? { duration: 0 } : { ...springs.soft, height: collapse, opacity: { duration: 0.35 } }}
             style={{ transformOrigin: "top right" }}
