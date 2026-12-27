@@ -30,8 +30,11 @@ function middle(element: Element): Point {
   return { x: box.x + box.width / 2 + (frame?.x ?? 0), y: box.y + box.height / 2 + (frame?.y ?? 0) };
 }
 
-/* Two real fingers that land on a and b, and move until they're `ratio` times as far apart. */
-async function pinch(a: Point, b: Point, ratio: number) {
+/*
+ * Two real fingers that land on a and b, and move until they're `ratio` times as far apart.
+ * With a pace they take that many milliseconds per step, as people do.
+ */
+async function pinch(a: Point, b: Point, ratio: number, pace = 0) {
   const touch = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: Point[]) =>
     cdp().send("Input.dispatchTouchEvent", { type, touchPoints: touchPoints.map((point, id) => ({ ...point, id })) });
   const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
@@ -42,6 +45,7 @@ async function pinch(a: Point, b: Point, ratio: number) {
   for (let step = 1; step <= 6; step++) {
     const k = 1 + ((ratio - 1) * step) / 6;
     await touch("touchMove", [move(a, k), move(b, k)]);
+    if (pace) await new Promise((resolve) => setTimeout(resolve, pace));
   }
   await touch("touchEnd", []);
 }
@@ -67,6 +71,59 @@ test("two fingers on an answer change that answer; on two answers, the whole con
 
   await pinch(middle(first), middle(second), 0.7);
   await expect.poll(names).toEqual(["Assistant message, steps", "Assistant message, steps"]);
+});
+
+/*
+ * When the level changes, the text under the fingers goes away and the card gets shorter, so
+ * they end up outside it. The pinch still has to follow them, and see them lift: if it
+ * misses one, every pinch after that counts three fingers and does nothing.
+ */
+test("the fingers can end up outside the card they're pinching", async () => {
+  root.render(
+    <Message role="assistant" summary="One line." details={["First", "Second"]}>
+      {"A full answer that takes a few lines, because it explains the whole thing from the start. ".repeat(4)}
+    </Message>,
+  );
+  await expect.poll(() => names().length).toBe(1);
+  await new Promise((resolve) => setTimeout(resolve, 600));
+
+  const card = container.querySelector("article")!;
+  const { height } = card.getBoundingClientRect();
+  const low = { ...middle(card), y: middle(card).y + height / 2 - 20 };
+  await pinch({ ...low, x: low.x - 80 }, { ...low, x: low.x + 80 }, 0.4, 150);
+  await expect.poll(names).toEqual(["Assistant message, summary"]); // two levels with one long pinch
+
+  await new Promise((resolve) => setTimeout(resolve, 600));
+  const on = middle(card);
+  await pinch({ ...on, x: on.x - 60 }, { ...on, x: on.x + 60 }, 2.4, 150);
+  await expect.poll(names).toEqual(["Assistant message, full answer"]); // and back
+});
+
+/* Safari sends the rest of the gesture to the element it began on, even when it's no longer on the page. */
+test("the pinch goes on when its events only reach the text that's gone", async () => {
+  root.render(
+    <Message role="assistant" summary="One line." details={["First", "Second"]}>
+      The full answer.
+    </Message>,
+  );
+  await expect.poll(() => names().length).toBe(1);
+  const card = container.querySelector("article")!;
+  const text = [...card.querySelectorAll("p")].find((p) => p.textContent === "The full answer.")!;
+  const finger = (type: string, pointerId: number, clientX: number) =>
+    text.dispatchEvent(new PointerEvent(type, { pointerId, clientX, pointerType: "touch", bubbles: true }));
+
+  finger("pointerdown", 1, 100);
+  finger("pointerdown", 2, 200);
+  finger("pointermove", 2, 170);
+  await expect.poll(names).toEqual(["Assistant message, steps"]);
+  await expect.poll(() => text.isConnected).toBe(false);
+
+  finger("pointermove", 2, 140);
+  await expect.poll(names).toEqual(["Assistant message, summary"]);
+
+  finger("pointerup", 1, 100);
+  finger("pointerup", 2, 140);
+  await expect.poll(() => getComputedStyle(card.parentElement!).transform).toBe("none"); // back to its size
 });
 
 /*
