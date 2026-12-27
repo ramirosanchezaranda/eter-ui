@@ -70,7 +70,8 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
           dragConstraints={{ top: 0, bottom: 0 }}
           dragElastic={reduce ? 0 : 0.35} // the pull still works, the line just doesn't follow
           dragSnapToOrigin
-          onDragEnd={(_, info) => {
+          onDragEnd={(event, info) => {
+            if (event.type !== "pointerup") return; // interrupted: nobody let go
             if (info.offset.y > PULL_TO_TOGGLE && !open) {
               pulled.current = true;
               setOpen(true);

@@ -125,7 +125,8 @@ export function ApprovalCard({
         dragConstraints={{ left: 0, right: 0 }}
         dragElastic={{ left: 1, right: 0.08 }}
         dragTransition={{ bounceStiffness: 380, bounceDamping: 18 }}
-        onDragEnd={(_, info) => {
+        onDragEnd={(event, info) => {
+          if (event.type !== "pointerup") return; // interrupted: nobody let go
           if (info.offset.x < -SWIPE_TO_REJECT || info.velocity.x < -FLICK_SPEED) decide("rejected");
         }}
         className={cn(queued && "touch-pan-y select-none")}

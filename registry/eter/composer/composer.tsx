@@ -126,7 +126,8 @@ export function Composer({
 
   function onGripUp(event: PointerEvent<HTMLDivElement>) {
     if (!drag.current) return;
-    const distance = event.clientY - drag.current.y;
+    // Interrupted (pointercancel), it goes back to where it was.
+    const distance = event.type === "pointerup" ? event.clientY - drag.current.y : 0;
     drag.current = null;
     const next =
       !expanded && distance > STRETCH_TO_TOGGLE ? true : expanded && distance < -STRETCH_TO_TOGGLE ? false : expanded;

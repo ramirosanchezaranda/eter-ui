@@ -49,11 +49,14 @@ export function SlideToApprove({ dropId, pending, reduce, onApprove }: SlideToAp
     setReady(distance >= travel * APPROVE_AT);
   }
 
-  function onPointerUp() {
+  function onPointerUp(event: PointerEvent<HTMLSpanElement>) {
     if (!start.current) return;
     start.current = null;
-    if (ready) onApprove();
-    else animate(pulled, 0, reduce ? { duration: 0 } : springs.elastic);
+    // Only when the finger lets go. A call or a gesture of the phone can end the touch too
+    // (pointercancel), and that's not a yes.
+    if (ready && event.type === "pointerup") return onApprove();
+    setReady(false);
+    animate(pulled, 0, reduce ? { duration: 0 } : springs.elastic);
   }
 
   return (
