@@ -267,20 +267,38 @@ const [input, setInput] = useState("");
   {
     slug: "sources",
     title: "Sources",
-    description: "The links the model used for an answer.",
+    description: "The links behind an answer. Pull one until it breaks off and it stays as a card.",
     section: "Components",
     component: {
-      status: "planned",
-      usage: `<Sources items={sources} />`,
-      states: ["Loading (skeleton), collapsed chips, expanded list, pinned source."],
-      motion: ["Sources fade in from a light blur, one after another."],
+      status: "in-progress",
+      usage: `const links = message.parts.filter((part) => part.type === "source-url");
+
+<Sources
+  items={links.map(({ url, title }) => ({ url, title }))}
+  loading={status === "submitted"}
+/>`,
+      states: [
+        "Loading: \"Finding sources\" in silver, over empty chips.",
+        "Chips: a number and the site's name. With more than five, the rest wait behind \"+3\".",
+        "List: titles, and a pin on each one.",
+        "Pinned: a card above the rest, with a line from the page.",
+      ],
+      motion: [
+        "Sources arrive one after another from a light blur, with their drops still orange, and cool down.",
+        "A pulled source stretches like a drop: the neck gets thinner until it breaks. Let go before that and it bounces back (Drop, the bounciest spring).",
+        "The drop that broke off flies into the card's notch and becomes its button. Unpin it and it flies back.",
+        "Chips stretch into rows when the list opens (Soft).",
+      ],
       gesture: {
-        name: "Stretch a source to pin it above the answer.",
-        alternative: "A pin button on each source.",
+        name: "Pull a source until it breaks off to pin it.",
+        alternative: "Open the list: each source has a pin button.",
       },
       accessibility: [
-        "Each source is a real link with its site name.",
-        "External links say they open in a new tab.",
+        "Each source is a real link with its site's name, and says it opens in a new tab.",
+        "A pull never opens the link, and a tap never pins it.",
+        "Pin buttons use aria-pressed, and the change is announced: \"Pinned nextjs.org\".",
+        "When a card is unpinned, the focus goes back to the list's button.",
+        "The neck is drawn as an SVG path, not with a \"gooey\" filter, so it stays smooth on slow phones.",
       ],
     },
   },
