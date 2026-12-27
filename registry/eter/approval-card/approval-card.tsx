@@ -1,21 +1,13 @@
 "use client";
 
-import {
-  animate,
-  motion,
-  useDragControls,
-  useIsPresent,
-  useMotionValue,
-  useReducedMotion,
-  useTransform,
-} from "motion/react";
-import { ArrowRight, Check, X } from "lucide-react";
-import { createContext, useContext, useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { motion, useDragControls, useIsPresent, useMotionValue, useReducedMotion, useTransform } from "motion/react";
+import { X } from "lucide-react";
+import { createContext, useContext, useId, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { Notched } from "@/registry/eter/notched/notched";
-import { SilverShimmer } from "@/registry/eter/silver-shimmer/silver-shimmer";
 import { collapse, sharp, springs } from "@/registry/eter/springs/springs";
+import { SlideToApprove } from "./slide-to-approve";
 
 export type ApprovalStatus = "pending" | "approved" | "rejected";
 
@@ -137,7 +129,7 @@ export function ApprovalCard({
         >
           <div aria-hidden className="absolute top-1 right-1 grid size-10 place-items-center">
             {pending ? <span className="size-4 rounded-full border-2 border-muted-foreground/30" /> : null}
-            {status === "approved" ? <LandingDrop id={id} reduce={reduce} /> : null}
+            {status === "approved" ? <LandingDrop dropId={`${id}-drop`} reduce={reduce} /> : null}
             {status === "rejected" ? (
               <motion.span
                 initial={{ scale: 0 }}
@@ -187,7 +179,7 @@ export function ApprovalCard({
             // The side padding leaves room for focus rings, which overflow-hidden would cut.
             className="-mx-1 -mb-1 overflow-hidden px-1 pb-1"
           >
-            <SlideToApprove id={id} pending={pending} reduce={reduce} onApprove={() => decide("approved")} />
+            <SlideToApprove dropId={`${id}-drop`} pending={pending} reduce={reduce} onApprove={() => decide("approved")} />
             <div className="mt-2 flex flex-wrap gap-1">
               <button
                 type="button"
@@ -217,89 +209,15 @@ export function ApprovalCard({
   );
 }
 
-const DROP = 44; // px, the drop at rest
-const GAP = 6; // px between the drop and the edge of the track
-const APPROVE_AT = 0.8; // how much of the track counts as a yes
-
-type SlideProps = { id: string; pending: boolean; reduce: boolean; onApprove: () => void };
-
-/*
- * The drop stretches from where it rests to the finger, like something liquid.
- * Let go past 80% and it's approved; before that, it springs back.
- * It's a shortcut for pointers: keyboards and screen readers use the buttons.
- */
-function SlideToApprove({ id, pending, reduce, onApprove }: SlideProps) {
-  const track = useRef<HTMLDivElement>(null);
-  const start = useRef<{ x: number; travel: number } | null>(null);
-  const [ready, setReady] = useState(false);
-
-  const pulled = useMotionValue(0);
-  // Below 0 the spring is overshooting: the drop squashes a little instead of vanishing.
-  const width = useTransform(pulled, (value) => DROP + (value < 0 ? value / 5 : value));
-  const hint = useTransform(pulled, [0, 100], [1, 0]);
-
-  function onPointerDown(event: PointerEvent<HTMLSpanElement>) {
-    event.stopPropagation(); // in a queue, the card would start a swipe too
-    if (!track.current) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    pulled.stop(); // still springing back from the last try? The finger wins.
-    start.current = { x: event.clientX, travel: track.current.clientWidth - DROP - GAP * 2 };
-  }
-
-  function onPointerMove(event: PointerEvent<HTMLSpanElement>) {
-    if (!start.current) return;
-    const { x, travel } = start.current;
-    const distance = Math.min(Math.max(event.clientX - x, 0), travel);
-    pulled.set(distance);
-    setReady(distance >= travel * APPROVE_AT);
-  }
-
-  function onPointerUp() {
-    if (!start.current) return;
-    start.current = null;
-    if (ready) onApprove();
-    else animate(pulled, 0, reduce ? { duration: 0 } : springs.elastic);
-  }
-
-  return (
-    <div ref={track} aria-hidden className="relative mt-4 h-14 rounded-full bg-primary text-sm shadow-sm">
-      {pending ? (
-        <motion.span style={{ opacity: hint }} className="absolute inset-0 grid place-items-center pl-8 font-medium">
-          <SilverShimmer tone="light">Slide to approve</SilverShimmer>
-        </motion.span>
-      ) : null}
-      {/* Where the drop has to get to. */}
-      <span className="absolute top-1.5 right-1.5 size-11 rounded-full inset-ring inset-ring-white/20" />
-      {pending ? (
-        <motion.span
-          layoutId={`${id}-drop`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-          style={{ width }}
-          // Not in style: next to a motion value its order can change between server and browser.
-          initial={{ borderRadius: 999 }}
-          className="absolute top-1.5 left-1.5 flex h-11 cursor-grab touch-none items-center justify-end bg-brand text-brand-foreground active:cursor-grabbing"
-        >
-          <span className="grid size-11 shrink-0 place-items-center">
-            {ready ? <Check className="size-5" /> : <ArrowRight className="size-5" />}
-          </span>
-        </motion.span>
-      ) : null}
-    </div>
-  );
-}
-
 /* The same drop, now in the notch: it flies here from the track and becomes the sparkle. */
-function LandingDrop({ id, reduce }: { id: string; reduce: boolean }) {
+function LandingDrop({ dropId, reduce }: { dropId: string; reduce: boolean }) {
   const [landed, setLanded] = useState(false);
 
   return landed || reduce ? (
     <LiveDrop state="done" className="size-10" />
   ) : (
     <motion.span
-      layoutId={`${id}-drop`}
+      layoutId={dropId}
       transition={{ layout: springs.soft }}
       onLayoutAnimationComplete={() => setLanded(true)}
       style={{ borderRadius: 999 }}
