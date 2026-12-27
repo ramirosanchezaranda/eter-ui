@@ -9,7 +9,7 @@ const guides: Record<string, string> = {
     "eter-ui is an open-source set of React components for AI interfaces. You add them with the shadcn CLI, so the code lands in your project and you can change any line. MIT license.",
   installation: `You need React 19, Tailwind CSS v4 and a project set up with shadcn (npx shadcn@latest init). Then run npx shadcn@latest add ${site.url}/r/message.json, with the name of the component you want. The files land in components/eter, and the CLI installs what they need. To get every component at once, use all.json.`,
   principles:
-    "Notched shapes, four springs, blur only on what comes in or goes out, and gestures that always have a button and a keyboard path (WCAG 2.5.7). With reduced motion, springs jump to their final state and loops stop.",
+    "Notched shapes, four springs, blur only on what comes in or goes out, and gestures that always have a button and a keyboard path (WCAG 2.5.1 and 2.5.7). With reduced motion, springs jump to their final state and loops stop.",
   motion:
     "The live drop is the AI's presence: it breathes, thinks, listens, speaks and turns into a sparkle when it's done. Numbers roll like a counter and text in progress shines in halftone silver.",
   theming:

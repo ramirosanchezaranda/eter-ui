@@ -69,7 +69,7 @@ import { Message } from "@/components/eter/message/message";
       states: [
         "User and assistant roles.",
         "Streaming: words arrive one by one. Levels unlock when the answer is complete.",
-        "Three levels: summary, steps, full answer. A message only offers the levels it has content for.",
+        "Three levels: summary, steps, full answer. A message only offers the levels it has content for, and keeps its width in all of them, so the button stays where it was.",
         "Versions: regenerated answers, one at a time, inside <Versions>.",
         "Whole conversation: with zoomable, every answer changes at once and questions shrink to one line.",
         "Details: reasoning, tool calls and sources inside <ConversationDetail> go away in a summary.",
@@ -312,6 +312,7 @@ const { addToolApprovalResponse } = useChat({
       accessibility: [
         "The slider is a shortcut for pointers, hidden from screen readers. The two buttons do the same (WCAG 2.5.7).",
         "Swiping only rejects. Approving always takes the slider or its button, so it can't happen by accident.",
+        "If a call interrupts the slide, the drop goes back. Only letting go of it approves.",
         "The result is announced: \"Approved: Send the email to Dana\".",
         "When the buttons fold away, the card keeps the focus. In a queue, the next card takes it.",
         "With reduced motion: no flight, no fold and no tilt; the card just changes.",

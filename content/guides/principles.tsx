@@ -70,8 +70,12 @@ export default function Principles() {
       <h2 id="gestures">Gestures</h2>
       <p>
         Gestures are shortcuts, never the only way. Pinch, stretch, slide and swipe each have a visible
-        control and a keyboard path, as WCAG 2.5.7 (Dragging Movements) asks. Every component page
-        lists its alternative.
+        control and a keyboard path, as WCAG asks: 2.5.1 (Pointer Gestures), 2.5.7 (Dragging Movements)
+        and 2.1.1 (Keyboard). Every component page lists its alternative.
+      </p>
+      <p>
+        Only letting go decides. If something interrupts a gesture, like a call, everything goes back to
+        where it was.
       </p>
 
       <h2 id="reduced-motion">Reduced motion</h2>
