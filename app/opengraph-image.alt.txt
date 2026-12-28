@@ -1,0 +1,1 @@
+eter-ui: React components for AI interfaces. Pinch, pull, slide. Install with the shadcn CLI.

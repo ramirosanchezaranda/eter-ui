@@ -13,6 +13,7 @@
  *   ring on background ..............  3.9:1  (non-text needs 3:1)
  */
 :root {
+  color-scheme: light;
   --radius: 1rem;
 
   --background: #ececf1;
@@ -53,31 +54,79 @@
   --sidebar-accent-foreground: #111113;
   --sidebar-border: #dcdce3;
   --sidebar-ring: #d93a10;
+}
 
-  /* Shadow for notched surfaces. See .notched-surface for how it follows the cut-out shape. */
-  --notch-shadow: 0 1px 2px rgb(17 17 19 / 0.05), 0 8px 28px rgb(17 17 19 / 0.07),
-    0 24px 64px rgb(17 17 19 / 0.08);
+/*
+ * The same tokens in dark. The orange and the text on it don't change.
+ * Contrast checked (WCAG), on --card: foreground 15.6:1, muted-foreground 7:1,
+ * destructive 5.8:1, ring 6:1.
+ */
+.dark {
+  color-scheme: dark;
+
+  --background: #0e0e11;
+  --foreground: #f4f4f7;
+  --card: #1b1b20;
+  --card-foreground: #f4f4f7;
+  --popover: #1b1b20;
+  --popover-foreground: #f4f4f7;
+  --primary: #f4f4f7;
+  --primary-foreground: #111113;
+  --secondary: #29292f;
+  --secondary-foreground: #f4f4f7;
+  --muted: #29292f;
+  --muted-foreground: #a5a5b1;
+  --accent: #29292f;
+  --accent-foreground: #f4f4f7;
+  --destructive: #ff6166;
+  --border: #33333b;
+  --input: #33333b;
+  --ring: #ff6b42;
+
+  --chart-2: #f4f4f7;
+  --chart-3: #a5a5b1;
+  --chart-4: #6b6b76;
+  --chart-5: #33333b;
+
+  --sidebar: #0e0e11;
+  --sidebar-foreground: #f4f4f7;
+  --sidebar-primary: #f4f4f7;
+  --sidebar-primary-foreground: #111113;
+  --sidebar-accent: #1b1b20;
+  --sidebar-accent-foreground: #f4f4f7;
+  --sidebar-border: #33333b;
+  --sidebar-ring: #ff6b42;
 }
 
 /*
  * Elevation. Shadows are tinted with the ink color (#111113), never pure black,
- * and stacked: a tight one for the edge, wider ones for the distance.
+ * and stacked: a tight one for the edge, wider ones for the distance. The surfaces that move
+ * (md and notch) have a single wide one: two looked the same and took a weak GPU twice as long.
  *   xs ... badges, small controls
  *   sm ... tiles and buttons on a surface
  *   md ... surfaces on the ground
  *   lg ... things that float (menus, dialogs)
  *   brand  the orange buttons, with a colored glow
+ *   notch  notched surfaces: two boxes cast it, see <Notched>
  *   well . inset, for areas carved into a surface
  */
 @theme {
   --shadow-xs: 0 1px 2px 0 rgb(17 17 19 / 0.06);
   --shadow-sm: 0 1px 2px 0 rgb(17 17 19 / 0.05), 0 4px 12px -4px rgb(17 17 19 / 0.12);
-  --shadow-md: 0 1px 2px 0 rgb(17 17 19 / 0.04), 0 8px 20px -6px rgb(17 17 19 / 0.1),
-    0 24px 48px -16px rgb(17 17 19 / 0.14);
+  --shadow-md: 0 1px 2px 0 rgb(17 17 19 / 0.04), 0 18px 36px -10px rgb(17 17 19 / 0.196);
   --shadow-lg: 0 2px 4px 0 rgb(17 17 19 / 0.05), 0 16px 32px -8px rgb(17 17 19 / 0.16),
     0 40px 80px -24px rgb(17 17 19 / 0.2);
   --shadow-brand: 0 1px 2px 0 rgb(217 58 16 / 0.35), 0 10px 24px -6px rgb(255 74 28 / 0.55);
+  --shadow-notch: 0 1px 2px rgb(17 17 19 / 0.05), 0 17px 52px -2px rgb(17 17 19 / 0.145);
   --inset-shadow-well: inset 0 1px 3px 0 rgb(17 17 19 / 0.08), inset 0 0 0 1px rgb(17 17 19 / 0.02);
+
+  /* The light that crosses <SilverShimmer>. */
+  --animate-silver-sweep: silver-sweep 2s linear infinite;
+  @keyframes silver-sweep {
+    to {
+      background-position: -50% 0, 0 0, 0 0;
+    }
+  }
 }
 
 @theme inline {
@@ -143,127 +192,27 @@
   }
 }
 
+/*
+ * Theme. The switch in the header takes a picture of the page before and after, and
+ * the new one grows over the old one from the button (see <ThemeToggle>).
+ */
+::view-transition-old(root) {
+  animation: none;
+}
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: spill 0.8s cubic-bezier(0.23, 1, 0.75, 1);
+}
+@keyframes spill {
+  from {
+    clip-path: circle(0 at var(--spill-from, 50% 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--spill-from, 50% 0));
+  }
+}
+
 @layer components {
-  /*
-   * Notched surface: a card with its top-right corner cut out, where a
-   * button or an avatar sits. Used through the <Notched> component.
-   *   .notched-surface::before ... the clipped background
-   *   .notched-surface, ::after .. the shadow, cast by two boxes hidden behind it
-   * Content sits outside the clipped layer, so focus rings are never cut.
-   * Browsers without clip-path: shape() get a plain rounded card.
-   *
-   * Why two boxes and not filter: drop-shadow(): the filter follows any outline, but the
-   * browser recalculates it on every frame of whatever moves on top of the card. On a weak
-   * GPU that took a streaming message down to 4 frames per second.
-   *
-   *   +---------+        ::after: left of the notch
-   *   |         | notch
-   *   +---------+-----+
-   *   |               |  .notched-surface: everything below it
-   *   +---------------+
-   */
-  .notched {
-    --notch-r: 24px; /* corner radius */
-    --notch-n: 72px; /* size of the cut-out square */
-    /* Shorter than this, the right edge's two corners overlap and the shape breaks. */
-    min-height: calc(var(--notch-n) + 2 * var(--notch-r));
-    position: relative;
-    isolation: isolate;
-  }
-  .notched-surface {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: var(--notch-r);
-    box-shadow: var(--notch-shadow);
-  }
-  .notched-surface::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--notch-bg, var(--card));
-    border-radius: var(--notch-r);
-  }
-  @supports (clip-path: shape(from 0 0, line to 100% 100%)) {
-    .notched-surface {
-      top: var(--notch-n);
-    }
-    .notched-surface::after {
-      content: "";
-      position: absolute;
-      /* They overlap by one radius, so the rounded corners where they meet leave no gap. */
-      inset: calc(-1 * var(--notch-n)) var(--notch-n) calc(100% - var(--notch-r)) 0;
-      z-index: -1;
-      /* All corners equal: browsers have a fast path for the shadow of an even rounded box. */
-      border-radius: var(--notch-r);
-      box-shadow: var(--notch-shadow);
-    }
-    .notched-surface::before {
-      top: calc(-1 * var(--notch-n));
-      border-radius: 0;
-      clip-path: shape(
-        from 0 var(--notch-r),
-        arc to var(--notch-r) 0 of var(--notch-r) cw,
-        hline to calc(100% - var(--notch-n) - var(--notch-r)),
-        arc to calc(100% - var(--notch-n)) var(--notch-r) of var(--notch-r) cw,
-        vline to calc(var(--notch-n) - var(--notch-r)),
-        arc to calc(100% - var(--notch-n) + var(--notch-r)) var(--notch-n) of var(--notch-r) ccw,
-        hline to calc(100% - var(--notch-r)),
-        arc to 100% calc(var(--notch-n) + var(--notch-r)) of var(--notch-r) cw,
-        vline to calc(100% - var(--notch-r)),
-        arc to calc(100% - var(--notch-r)) 100% of var(--notch-r) cw,
-        hline to var(--notch-r),
-        arc to 0 calc(100% - var(--notch-r)) of var(--notch-r) cw,
-        close
-      );
-    }
-  }
-
-  /*
-   * Silver shimmer: the halftone silver of eterCore's "eC" logo, with a light
-   * sweeping across it. Used by <SilverShimmer>. On light surfaces the metal is
-   * graphite (6:1 or more on white); data-tone="light" is for dark surfaces.
-   */
-  .silver-shimmer {
-    --silver-dot: rgb(17 17 19 / 0.28);
-    --silver-metal: linear-gradient(180deg, #2f3238 0%, #5c606a 48%, #3a3d44 100%);
-    --silver-light: rgb(255 255 255 / 0.85);
-    color: transparent;
-    background-image:
-      linear-gradient(100deg, transparent 40%, var(--silver-light) 50%, transparent 60%),
-      radial-gradient(circle, var(--silver-dot) 0.04em, transparent 0.06em),
-      var(--silver-metal);
-    background-size: 250% 100%, 0.16em 0.16em, 100% 100%;
-    background-position: 150% 0, 0 0, 0 0;
-    background-clip: text;
-    -webkit-background-clip: text;
-    animation: silver-sweep 2s linear infinite;
-    /* A layer of its own, so the sweep doesn't repaint the card under it. */
-    will-change: transform;
-  }
-  .silver-shimmer[data-tone="light"] {
-    --silver-dot: rgb(92 96 106 / 0.45);
-    --silver-metal: linear-gradient(180deg, #ffffff 0%, #b9bec8 45%, #f4f5f7 60%, #8d929c 100%);
-    --silver-light: rgb(255 255 255 / 1);
-  }
-  @keyframes silver-sweep {
-    to {
-      background-position: -50% 0, 0 0, 0 0;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .silver-shimmer {
-      animation: none;
-      background-position: -50% 0, 0 0, 0 0;
-    }
-  }
-  @media (forced-colors: active) {
-    .silver-shimmer {
-      color: CanvasText;
-      background: none;
-    }
-  }
-
   /* Long-form text inside docs pages. */
   .doc {
     font-size: 15px;

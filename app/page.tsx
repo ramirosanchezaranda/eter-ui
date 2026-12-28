@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PressLink, Reveal, StreamedWords } from "@/components/site/motion";
+import { Showcase } from "@/components/site/showcase";
 import { Notched } from "@/registry/eter/notched/notched";
-import { StatusBadge } from "@/components/site/status-badge";
 import { docs } from "@/lib/docs";
 import { site } from "@/lib/site";
 
@@ -37,7 +37,7 @@ export default function Home() {
           </PressLink>
 
           <p className="font-mono text-xs tracking-wider text-muted-foreground uppercase">
-            v0.1 · built in public
+            v1.0 · MIT · built in public
           </p>
           <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-7xl">
             <StreamedWords text="React components for AI interfaces." />
@@ -54,16 +54,22 @@ export default function Home() {
               Get started
               <ArrowRight aria-hidden className="size-4" />
             </Link>
-            <a
-              href={site.repo}
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-card px-5 text-sm font-medium shadow-sm ring-1 ring-border transition-colors hover:bg-muted"
+            <Link
+              href="/demo"
+              className="inline-flex h-11 items-center rounded-full bg-card px-5 text-sm font-medium shadow-sm ring-1 ring-border transition-colors hover:bg-muted"
             >
-              View on GitHub
-              <ArrowUpRight aria-hidden className="size-4" />
-            </a>
+              Try the demo
+            </Link>
           </div>
         </Notched>
       </Reveal>
+
+      <section aria-labelledby="showcase-title" className="px-2 py-10 md:px-12 md:py-14">
+        <h2 id="showcase-title" className="mb-8 text-2xl font-semibold tracking-tight md:text-3xl">
+          Pinch, pull, slide
+        </h2>
+        <Showcase />
+      </section>
 
       <Reveal large>
         <section aria-labelledby="components-title" className="rounded-3xl bg-card px-6 py-8 shadow-md md:px-12 md:py-12">
@@ -78,15 +84,24 @@ export default function Home() {
                     href={`/docs/${doc.slug}`}
                     className="flex h-full flex-col gap-3 rounded-2xl bg-background p-5 inset-shadow-well transition-[background-color,box-shadow,translate] duration-200 hover:bg-card hover:shadow-md hover:inset-shadow-none motion-safe:hover:-translate-y-0.5"
                   >
-                    <span className="flex items-center justify-between gap-3">
-                      <span className="font-medium">{doc.title}</span>
-                      {doc.component ? <StatusBadge status={doc.component.status} className="bg-card shadow-xs" /> : null}
-                    </span>
+                    <span className="font-medium">{doc.title}</span>
                     <span className="text-sm text-muted-foreground">{doc.description}</span>
                   </Link>
                 </Reveal>
               </li>
             ))}
+            <li className="sm:col-span-2 lg:col-span-1">
+              <Link
+                href="/demo"
+                className="flex h-full flex-col gap-3 rounded-2xl bg-primary p-5 text-primary-foreground shadow-sm transition-[box-shadow,translate] duration-200 hover:shadow-md motion-safe:hover:-translate-y-0.5"
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  All together
+                  <span aria-hidden className="size-2 rounded-full bg-brand" />
+                </span>
+                <span className="text-sm opacity-80">A chat made with every one of them. Ask it something.</span>
+              </Link>
+            </li>
           </ul>
         </section>
       </Reveal>

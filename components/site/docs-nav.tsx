@@ -35,9 +35,6 @@ export function DocsNav() {
                       className={cn("size-1.5 rounded-full", active ? "bg-brand" : "bg-transparent")}
                     />
                     {doc.title}
-                    {doc.component?.status === "planned" ? (
-                      <span className="ml-auto text-[11px] text-muted-foreground">Soon</span>
-                    ) : null}
                   </Link>
                 </li>
               );

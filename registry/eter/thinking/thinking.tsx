@@ -8,24 +8,22 @@ import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { Notched } from "@/registry/eter/notched/notched";
 import { RollingNumber } from "@/registry/eter/rolling-number/rolling-number";
 import { SilverShimmer } from "@/registry/eter/silver-shimmer/silver-shimmer";
-import { sharp, springs } from "@/registry/eter/springs/springs";
+import { collapse, sharp, springs } from "@/registry/eter/springs/springs";
 
 export type ThinkingProps = {
+  /** While it's "thinking" the thoughts float by; when it's "done" they fold into one line. */
   status: "thinking" | "done";
   /** The reasoning so far, one entry per thought. The last one is the newest. */
   thoughts: string[];
   /** Seconds spent thinking. Without it, the component counts on its own. */
   duration?: number;
+  /** Once it's done, start with the reasoning open. */
   defaultOpen?: boolean;
   className?: string;
 };
 
 const TRAIL = 3; // thoughts visible while thinking; older ones have floated away
 const PULL_TO_TOGGLE = 40; // px
-
-// For heights that close to 0. The Soft spring overshoots, and past 0 that means a negative
-// height: the browser ignores it and the card freezes, then jumps. More damping, no overshoot.
-const collapse = { ...springs.soft, damping: 36 };
 
 export function Thinking({ status, thoughts, duration, defaultOpen = false, className }: ThinkingProps) {
   const reduce = useReducedMotion() ?? false;
@@ -39,7 +37,7 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
 
   return (
     <Notched
-      as="section"
+      role="group"
       aria-label="Reasoning"
       className={cn("rounded-3xl px-5 pt-3 pb-3 [--notch-n:44px] [--notch-r:16px]", className)}
     >
@@ -68,11 +66,12 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
             setOpen((value) => !value);
           }}
           // Pull the line down to open it, up to close it.
-          drag={reduce ? false : "y"}
+          drag="y"
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={0.35}
+          dragElastic={reduce ? 0 : 0.35} // the pull still works, the line just doesn't follow
           dragSnapToOrigin
-          onDragEnd={(_, info) => {
+          onDragEnd={(event, info) => {
+            if (event.type !== "pointerup") return; // interrupted: nobody let go
             if (info.offset.y > PULL_TO_TOGGLE && !open) {
               pulled.current = true;
               setOpen(true);
@@ -102,8 +101,9 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
             exit={
               reduce
                 ? { opacity: 0, height: 0 }
-                : // Folding into the notch: up and to the right, shrinking, gone.
-                  { opacity: 0, height: 0, scale: 0.3, x: 60, y: -24, filter: "blur(6px)" }
+                : // Folding into the notch: it shrinks towards the drop, just above its corner. Never
+                  // past the card's edge: on a phone that would make the page wider than the screen.
+                  { opacity: 0, height: 0, scale: 0.3, y: -40, filter: "blur(6px)" }
             }
             transition={reduce ? { duration: 0 } : { ...springs.soft, height: collapse, opacity: { duration: 0.35 } }}
             style={{ transformOrigin: "top right" }}
@@ -116,14 +116,14 @@ export function Thinking({ status, thoughts, duration, defaultOpen = false, clas
                   <motion.li
                     key={thoughts.length - age}
                     layout={!reduce}
-                    initial={reduce ? false : { opacity: 0, y: 14, filter: "blur(6px)" }}
+                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     // Older thoughts step back with scale and blur; the list's mask fades them out.
                     // Their text keeps its color: the full reasoning is readable once it's done.
                     animate={{
                       opacity: 1,
-                      scale: reduce ? 1 : 1 - age * 0.03,
+                      scale: 1 - age * 0.03,
                       y: 0,
-                      ...(reduce || age === 0 ? sharp : { filter: `blur(${age * 1.5}px)` }),
+                      ...(age === 0 ? sharp : { filter: `blur(${age * 1.5}px)` }),
                     }}
                     exit={reduce ? { opacity: 0 } : { opacity: 0, y: -14, filter: "blur(6px)" }}
                     transition={reduce ? { duration: 0 } : springs.soft}

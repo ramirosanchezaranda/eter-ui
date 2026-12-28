@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CodeBlock } from "@/components/site/code-block";
+import { site } from "@/lib/site";
 
 const springs = [
   { name: "Snappy", stiffness: 420, damping: 20, use: "Answers to a pinch, the send button." },
@@ -16,8 +17,9 @@ export default function Principles() {
         Surfaces carry a notch: a corner cut out where an avatar, a button or a tab sits. The notch on
         this page holds the edit button. It is drawn with CSS <code>clip-path: shape()</code> on a
         background layer, so focus rings and content are never clipped. Browsers without{" "}
-        <code>shape()</code> show a plain rounded card.
+        <code>shape()</code> show a plain rounded card. To use the shape in your own surfaces:
       </p>
+      <CodeBlock code={`npx shadcn@latest add ${site.url}/r/notched.json`} />
 
       <h2 id="depth">Depth</h2>
       <p>
@@ -53,7 +55,10 @@ export default function Principles() {
 
       <h2 id="blur">Blur</h2>
       <ol>
-        <li>Eight pixels at most, only while something animates, and only on small things. A section or a whole card enters without it.</li>
+        <li>
+          Eight pixels at most, only while something animates, and only on small things: a word, a chip, a
+          message. A page or a section enters without it.
+        </li>
         <li>
           When the animation ends the filter comes off. <code>blur(0px)</code> looks like nothing, but the
           browser still runs it on every frame. End on <code>sharp</code>, which removes it.
@@ -65,14 +70,18 @@ export default function Principles() {
       <h2 id="gestures">Gestures</h2>
       <p>
         Gestures are shortcuts, never the only way. Pinch, stretch, slide and swipe each have a visible
-        control and a keyboard path, as WCAG 2.5.7 (Dragging Movements) asks. Every component page
-        lists its alternative.
+        control and a keyboard path, as WCAG asks: 2.5.1 (Pointer Gestures), 2.5.7 (Dragging Movements)
+        and 2.1.1 (Keyboard). Every component page lists its alternative.
+      </p>
+      <p>
+        Only letting go decides. If something interrupts a gesture, like a call, everything goes back to
+        where it was.
       </p>
 
       <h2 id="reduced-motion">Reduced motion</h2>
       <p>
-        When the system asks for reduced motion, springs jump to their final state, blur is removed and
-        loops stop. Nothing depends on the animation to make sense.
+        When the system asks for reduced motion, springs jump to their final state, nothing blurs in or
+        out, and loops stop. Nothing depends on the animation to make sense.
       </p>
     </>
   );

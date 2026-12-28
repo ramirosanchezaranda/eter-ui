@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 
 export const ThinkingNow: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.getByText("Thinking", { selector: ".silver-shimmer" })).toBeVisible();
+    await expect(canvas.getByText("Thinking", { selector: ":not([role=status])" })).toBeVisible();
     // The moving trail is hidden from screen readers; the status says what's happening.
     await expect(canvas.getByRole("status")).toHaveTextContent("Thinking");
   },

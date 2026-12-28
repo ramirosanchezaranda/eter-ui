@@ -6,7 +6,6 @@ import { ComponentDoc } from "@/components/site/component-doc";
 import { DocPager } from "@/components/site/doc-pager";
 import { PressLink, Reveal } from "@/components/site/motion";
 import { Notched } from "@/registry/eter/notched/notched";
-import { StatusBadge } from "@/components/site/status-badge";
 import { docs, getDoc } from "@/lib/docs";
 import { site } from "@/lib/site";
 
@@ -47,7 +46,6 @@ export default async function DocPage({ params }: PageProps<"/docs/[slug]">) {
           <p className="font-mono text-[11px] tracking-wider text-muted-foreground uppercase">{doc.section}</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight md:text-4xl">{doc.title}</h1>
           <p className="mt-3 max-w-2xl text-base text-muted-foreground md:text-lg">{doc.description}</p>
-          {doc.component ? <StatusBadge status={doc.component.status} className="mt-4" /> : null}
         </header>
 
         <div className="doc mt-8">

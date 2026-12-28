@@ -19,15 +19,23 @@ import { springs } from "@/registry/eter/springs/springs";
 export type ComposerStatus = "ready" | "submitted" | "streaming" | "error";
 
 export type ComposerProps = {
+  /** The text in the field. */
   value: string;
+  /** The person typed something. */
   onValueChange: (value: string) => void;
+  /** The person sent it, with the button or with Enter. */
   onSubmit: () => void;
   /** Stops the response. Without it, the stop button doesn't show. */
   onStop?: () => void;
+  /** What the model is doing, "ready" by default. */
   status?: ComposerStatus;
+  /** What went wrong, for the "error" status. Without it, a general message. */
+  error?: string;
+  /** What the empty field says, "Ask anything" by default. */
   placeholder?: string;
-  /** Accessible name of the text field. */
+  /** Accessible name of the text field, "Message" by default. */
   label?: string;
+  /** Start in focus mode. */
   defaultExpanded?: boolean;
   className?: string;
 };
@@ -45,6 +53,7 @@ export function Composer({
   onSubmit,
   onStop,
   status = "ready",
+  error = "Something went wrong. Send again to retry.",
   placeholder = "Ask anything",
   label = "Message",
   defaultExpanded = false,
@@ -106,6 +115,7 @@ export function Composer({
 
   function onGripDown(event: PointerEvent<HTMLDivElement>) {
     event.currentTarget.setPointerCapture(event.pointerId);
+    stretch.stop(); // still springing back from the last pull? The finger wins.
     drag.current = { y: event.clientY };
   }
 
@@ -116,7 +126,8 @@ export function Composer({
 
   function onGripUp(event: PointerEvent<HTMLDivElement>) {
     if (!drag.current) return;
-    const distance = event.clientY - drag.current.y;
+    // Interrupted (pointercancel), it goes back to where it was.
+    const distance = event.type === "pointerup" ? event.clientY - drag.current.y : 0;
     drag.current = null;
     const next =
       !expanded && distance > STRETCH_TO_TOGGLE ? true : expanded && distance < -STRETCH_TO_TOGGLE ? false : expanded;
@@ -125,7 +136,7 @@ export function Composer({
       const total = base.get() + stretch.get();
       const nextBase = next ? FOCUS_HEIGHT : 0;
       setExpanded(next);
-      base.set(nextBase);
+      base.jump(nextBase); // jump also stops the spring of the expand button, if it's still going
       stretch.set(total - nextBase);
     }
     animate(stretch, 0, reduce ? { duration: 0 } : springs.elastic);
@@ -159,7 +170,7 @@ export function Composer({
 
       {status === "error" ? (
         <p id={`${id}-error`} role="alert" className="px-5 text-sm text-destructive">
-          Something went wrong. Send again to retry.
+          {error}
         </p>
       ) : null}
 
@@ -208,7 +219,7 @@ export function Composer({
               onClick={onStop}
               initial={{ scale: 0.6 }}
               animate={{ scale: 1 }}
-              whileTap={reduce ? undefined : { scale: 0.88 }}
+              whileTap={{ scale: reduce ? 1 : 0.88 }}
               transition={spring}
               className="relative grid size-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm"
             >
@@ -222,7 +233,7 @@ export function Composer({
               disabled={!hasText || busy}
               initial={false}
               animate={{ scale: hasText ? 1 : 0.75 }}
-              whileTap={reduce || !hasText ? undefined : { scale: 0.88 }}
+              whileTap={hasText ? { scale: reduce ? 1 : 0.88 } : undefined}
               transition={{ ...spring, delay: hasText && !reduce ? 0.05 : 0 }}
               className="relative grid size-10 place-items-center rounded-full bg-brand text-brand-foreground shadow-brand transition-opacity disabled:opacity-40 disabled:shadow-none"
             >

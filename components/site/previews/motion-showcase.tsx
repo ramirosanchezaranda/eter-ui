@@ -100,7 +100,7 @@ export function SilverShimmerDemo() {
       </div>
       {/* eterCore's dark card: #1e1e1e with its blue edge and glow. */}
       <div className="grid h-32 place-items-center rounded-2xl border border-[#7aa8ff] bg-[#1e1e1e] shadow-[0_10px_30px_rgb(130_170_255/0.3)]">
-        <SilverShimmer tone="light" className="text-3xl font-semibold tracking-tight">
+        <SilverShimmer on="contrast" className="text-3xl font-semibold tracking-tight">
           Thinking
         </SilverShimmer>
       </div>

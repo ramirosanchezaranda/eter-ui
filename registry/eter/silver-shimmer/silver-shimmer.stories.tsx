@@ -10,10 +10,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const OnLight: Story = {};
+export const OnSurface: Story = {};
 
-export const OnDark: Story = {
-  args: { tone: "light" },
+export const OnContrast: Story = {
+  args: { on: "contrast" },
   decorators: [
     (Story) => (
       <div className="rounded-xl bg-[#1e1e1e] p-8">

@@ -2,33 +2,46 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/site/code-block";
 import { site } from "@/lib/site";
 
+const example = `import { Message } from "@/components/eter/message/message";
+
+export default function Page() {
+  return <Message role="assistant">Hello! How can I help?</Message>;
+}`;
+
 export default function Installation() {
   return (
     <>
       <h2 id="requirements">Requirements</h2>
-      <ul>
-        <li>React 19.</li>
-        <li>Tailwind CSS v4.</li>
-        <li>A project set up with shadcn. If yours isn&apos;t, run:</li>
-      </ul>
+      <p>React 19, Tailwind CSS v4 and a project set up with shadcn. If yours isn&apos;t, run:</p>
       <CodeBlock code="npx shadcn@latest init" />
 
       <h2 id="add">Add a component</h2>
-      <p>Pass the component&apos;s registry URL to the shadcn CLI:</p>
+      <p>Pass its URL to the shadcn CLI. Each component has its command on its page.</p>
       <CodeBlock code={`npx shadcn@latest add ${site.url}/r/message.json`} />
       <p>
-        The CLI copies the component into your project and installs what it needs. From there the code
-        is yours: change it like any other file.
+        The files land in <code>components/eter</code>. The CLI also installs <code>motion</code> and{" "}
+        <code>lucide-react</code>, and adds a few variables to your CSS. From there the code is yours:
+        change it like any other file.
       </p>
-      <p className="text-muted-foreground">
-        The registry goes live with the first component. Until then, this command returns a 404.
+      <CodeBlock code={example} />
+
+      <h2 id="all">Add them all</h2>
+      <CodeBlock code={`npx shadcn@latest add ${site.url}/r/all.json`} />
+
+      <h2 id="github">From GitHub</h2>
+      <p>The CLI can read the repository too, so this does the same:</p>
+      <CodeBlock code={`npx shadcn@latest add ${site.repo.replace("https://github.com/", "")}/message`} />
+
+      <h2 id="update">Update</h2>
+      <p>
+        Run the same command again. The CLI asks before it replaces a file you changed, and{" "}
+        <code>--dry-run</code> shows what would change without touching anything.
       </p>
 
-      <h2 id="tokens">Tokens</h2>
+      <h2 id="tokens">Colors</h2>
       <p>
-        Components use the standard shadcn CSS variables, so they follow your theme. They add two of
-        their own, <code>--brand</code> and <code>--brand-foreground</code>, for the accent color. See{" "}
-        <Link href="/docs/theming">Theming</Link>.
+        Components follow the theme you already have, in light and in dark. To make them look like this
+        site, see <Link href="/docs/theming">Theming</Link>.
       </p>
     </>
   );

@@ -1,50 +1,36 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { AlignLeft, ListOrdered, Text, type LucideIcon } from "lucide-react";
-import { useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ComponentProps, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
 import { Notched } from "@/registry/eter/notched/notched";
 import { sharp, springs } from "@/registry/eter/springs/springs";
 import { AnimatedHeight } from "./animated-height";
+import { ConversationLevel, LEVELS, ORDER, type MessageLevel } from "./levels";
 import { StreamedText } from "./streamed-text";
 import { usePinch } from "./use-pinch";
 
-export type MessageLevel = "summary" | "steps" | "full";
-
-// Shortest to longest. Pinching in moves left, pinching out moves right.
-const ORDER: MessageLevel[] = ["summary", "steps", "full"];
-
-const LEVELS: Record<MessageLevel, { label: string; icon: LucideIcon }> = {
-  summary: { label: "Summary", icon: Text },
-  steps: { label: "Steps", icon: ListOrdered },
-  full: { label: "Full answer", icon: AlignLeft },
-};
+export type { MessageLevel } from "./levels";
 
 export type MessageProps = {
+  /** Who wrote it. */
   role: "user" | "assistant";
   /** The full text of the message. */
   children: string;
-  /** A short version, written by the model together with the answer. */
+  /** A short version, written by the model together with the answer. While it's on its way, pass "". */
   summary?: string;
   /** The answer as a list of steps. */
   details?: string[];
   /** Controlled level. Leave it out to let the message keep its own. */
   level?: MessageLevel;
+  /** The level it starts on, "full" by default. */
   defaultLevel?: MessageLevel;
+  /** The person switched the level, with a pinch, the button or the keyboard. */
   onLevelChange?: (level: MessageLevel) => void;
   /** True while the text is still arriving. */
   streaming?: boolean;
   className?: string;
 };
-
-export function Conversation({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div role="log" aria-label="Conversation" className={cn("flex flex-col gap-4", className)}>
-      {children}
-    </div>
-  );
-}
 
 export function Message(props: MessageProps) {
   return props.role === "user" ? <UserMessage {...props} /> : <AssistantMessage {...props} />;
@@ -52,6 +38,8 @@ export function Message(props: MessageProps) {
 
 function UserMessage({ children, className }: MessageProps) {
   const reduce = useReducedMotion();
+  // Seen from afar, a question is one line too.
+  const short = useContext(ConversationLevel)?.level === "summary";
   return (
     <motion.div
       initial={{ opacity: 0, y: 12, scale: 0.94 }}
@@ -62,7 +50,7 @@ function UserMessage({ children, className }: MessageProps) {
         className,
       )}
     >
-      <p className="m-0 whitespace-pre-wrap">{children}</p>
+      <p className={cn("m-0", short ? "truncate" : "whitespace-pre-wrap")}>{children}</p>
     </motion.div>
   );
 }
@@ -84,6 +72,17 @@ function AssistantMessage({
   const [ownLevel, setOwnLevel] = useState<MessageLevel>(defaultLevel);
   const [announcement, setAnnouncement] = useState("");
 
+  // When the whole conversation changes level this message follows, and it can still go its own way after.
+  const conversation = useContext(ConversationLevel);
+  const [followed, setFollowed] = useState(conversation?.change);
+  // True if its last change came from the conversation: then it takes its new shape at once.
+  const [together, setTogether] = useState(false);
+  if (conversation && conversation.change !== followed) {
+    setFollowed(conversation.change);
+    setOwnLevel(conversation.level);
+    setTogether(true);
+  }
+
   // Only the levels this message has content for.
   const available = ORDER.filter(
     (item) => item === "full" || (item === "steps" ? Boolean(details?.length) : Boolean(summary)),
@@ -91,12 +90,15 @@ function AssistantMessage({
   const wanted = controlledLevel ?? ownLevel;
   const level = available.includes(wanted) ? wanted : "full";
   const hasLevels = available.length > 1;
+  // A summary on its way ("") already has a notch waiting, so the card doesn't change when it lands.
+  const notched = hasLevels || summary !== undefined;
   // While the text streams, the levels exist but stay locked until the answer is complete.
   const canZoom = hasLevels && !streaming;
 
   function changeLevel(next: MessageLevel) {
     if (next === level) return;
     if (controlledLevel === undefined) setOwnLevel(next);
+    setTogether(false);
     onLevelChange?.(next);
     setAnnouncement(`Showing ${LEVELS[next].label.toLowerCase()}`);
   }
@@ -106,7 +108,7 @@ function AssistantMessage({
     if (index >= 0 && index < available.length) changeLevel(available[index]);
   }
 
-  usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
+  const pinchStyle = usePinch(ref, { onPinchIn: () => step(-1), onPinchOut: () => step(1), enabled: canZoom });
 
   function onKeyDown(event: KeyboardEvent) {
     if (!canZoom || event.target !== event.currentTarget) return;
@@ -126,26 +128,30 @@ function AssistantMessage({
       initial={{ opacity: 0, y: 16, scale: 0.96, filter: "blur(8px)" }}
       animate={{ opacity: 1, y: 0, scale: 1, ...sharp }}
       transition={reduce ? { duration: 0 } : { ...springs.snappy, filter: { duration: 0.3 } }}
+      style={pinchStyle}
       // isolate: a message paints over the shadow of the one before it, not under it.
-      className={cn("isolate max-w-[92%] self-start", className)}
+      // With levels it keeps its width. If it followed the text, the button would move away from
+      // the pointer at each one.
+      className={cn("isolate max-w-[92%] self-start", notched && "w-full", className)}
     >
       <Surface
-        notched={hasLevels}
+        notched={notched}
         ref={ref}
         aria-label={canZoom ? `Assistant message, ${LEVELS[level].label.toLowerCase()}` : "Assistant message"}
         aria-busy={streaming || undefined}
+        data-zoomable={canZoom || undefined}
         tabIndex={canZoom ? 0 : undefined}
         onKeyDown={onKeyDown}
         className={cn("rounded-3xl px-5 pt-4 pb-5", canZoom && "touch-pan-y")}
       >
-        {hasLevels ? (
+        {notched ? (
           <>
             {/* While streaming the notch is empty: the drop is at the end of the text. */}
             {canZoom ? (
               <motion.button
                 type="button"
                 onClick={() => changeLevel(next)}
-                whileTap={reduce ? undefined : { scale: 0.88 }}
+                whileTap={{ scale: reduce ? 1 : 0.88 }}
                 transition={springs.snappy}
                 className="absolute top-1 right-1 grid size-10 place-items-center text-brand-foreground"
               >
@@ -157,7 +163,7 @@ function AssistantMessage({
                   className="absolute inset-0 bg-brand shadow-brand"
                 />
                 <motion.span
-                  initial={reduce ? false : { opacity: 0, scale: 0.5 }}
+                  initial={{ opacity: 0, scale: 0.5 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={reduce ? { duration: 0 } : { ...springs.snappy, delay: 0.3 }}
                   className="relative"
@@ -176,11 +182,13 @@ function AssistantMessage({
           </>
         ) : null}
 
-        <AnimatedHeight immediate={streaming}>
-          <AnimatePresence mode="popLayout" initial={false}>
+        <AnimatedHeight immediate={streaming || together}>
+          {/* A new key when the conversation changes: the old text goes at once and the new one fades in,
+              without the blur. One card with it is fine; a screen full of them isn't. */}
+          <AnimatePresence key={followed} mode="popLayout" initial={together && hasLevels}>
             <motion.div
               key={level}
-              initial={{ opacity: 0, filter: "blur(6px)" }}
+              initial={{ opacity: 0, filter: together ? "none" : "blur(6px)" }}
               animate={{ opacity: 1, ...sharp }}
               exit={{ opacity: 0, filter: "blur(6px)" }}
               transition={{ duration: reduce ? 0 : 0.25 }}

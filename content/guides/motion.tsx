@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { CodeBlock } from "@/components/site/code-block";
+import { PropsList } from "@/components/site/props-list";
 import { LiveDropDemo, RollingNumberDemo, SilverShimmerDemo } from "@/components/site/previews/motion-showcase";
+import { site } from "@/lib/site";
 
 const inComponents = [
   { name: "Drop cursor", text: "While an answer streams, the drop is the cursor. When it ends, it flies into the notch.", slug: "message", where: "Message" },
@@ -7,7 +10,20 @@ const inComponents = [
   { name: "Thought trail", text: "Each new thought arrives sharp; older ones rise and blur, then everything folds into the notch.", slug: "thinking", where: "Thinking" },
   { name: "Traveling drop", text: "A drop runs along a contour-line rail to the next step and spills into it.", slug: "steps", where: "Steps" },
   { name: "Chip to card", text: "A tool call starts as a pill and stretches into a card when results arrive. It shakes if it fails.", slug: "tool-call", where: "Tool Call" },
+  { name: "Drop to the notch", text: "Slide the drop to approve: it stretches after your finger, flies into the notch and becomes the sparkle.", slug: "approval-card", where: "Approval Card" },
+  { name: "Drop that breaks off", text: "Pull a source and its neck thins until it breaks. The drop becomes the button of a card.", slug: "sources", where: "Sources" },
+  { name: "Drop that splits", text: "One drop comes apart into several, one for each action, and gathers back into one.", slug: "message-actions", where: "Message Actions" },
 ];
+
+/* The three pieces can be installed on their own. */
+function Install({ name }: { name: string }) {
+  return (
+    <>
+      <CodeBlock code={`npx shadcn@latest add ${site.url}/r/${name}.json`} />
+      <PropsList component={name} />
+    </>
+  );
+}
 
 export default function Motion() {
   return (
@@ -15,7 +31,7 @@ export default function Motion() {
       <p>
         eter-ui&apos;s motion comes from eterCore&apos;s identity: the four-point sparkle ✦ of its logo,
         the halftone silver of its &quot;eC&quot;, the blue glow of its website and its reveal curve. These
-        three pieces are shared by every component.
+        three pieces are shared by the components, and you can also use them on their own.
       </p>
 
       <h2 id="live-drop">Live drop</h2>
@@ -26,6 +42,7 @@ export default function Motion() {
         no Rive file and no WebGL.
       </p>
       <LiveDropDemo />
+      <Install name="live-drop" />
 
       <h2 id="rolling-number">Rolling number</h2>
       <p>
@@ -33,6 +50,7 @@ export default function Motion() {
         the columns are hidden from them.
       </p>
       <RollingNumberDemo />
+      <Install name="rolling-number" />
 
       <h2 id="silver-shimmer">Silver shimmer</h2>
       <p>
@@ -41,6 +59,7 @@ export default function Motion() {
         ones. With reduced motion the light stops.
       </p>
       <SilverShimmerDemo />
+      <Install name="silver-shimmer" />
 
       <h2 id="curves">Curves</h2>
       <p>

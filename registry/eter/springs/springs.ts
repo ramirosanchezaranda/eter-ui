@@ -8,6 +8,10 @@ export const springs = {
   soft: { type: "spring", stiffness: 300, damping: 24 },
 } satisfies Record<string, Transition>;
 
+// For heights that close to 0. The Soft spring overshoots, and past 0 that means a negative
+// height: the browser ignores it and the card freezes, then jumps. More damping, no overshoot.
+export const collapse = { ...springs.soft, damping: 36 } satisfies Transition;
+
 // eterCore's reveal curve, from its website: fast start, long soft landing.
 // For wipes and masks, where a spring would overshoot the edge.
 export const reveal = {

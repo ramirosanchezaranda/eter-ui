@@ -1,12 +1,16 @@
+import { CodeBlock } from "@/components/site/code-block";
+import { site } from "@/lib/site";
+
+// Contrast is the lowest of the two themes, on the ground or on a card.
 const colors = [
-  { token: "--background", value: "#ececf1", use: "The ground behind every surface." },
-  { token: "--card", value: "#ffffff", use: "Surfaces: messages, cards, the composer." },
-  { token: "--foreground", value: "#111113", use: "Text and primary buttons. 16:1 on the ground." },
-  { token: "--muted-foreground", value: "#5c5c67", use: "Secondary text. 5.6:1 on the ground." },
-  { token: "--border", value: "#dcdce3", use: "Dividers and inputs." },
-  { token: "--brand", value: "#ff4a1c", use: "The accent. Always with dark text: 5.6:1. White on it fails (3.4:1)." },
-  { token: "--ring", value: "#d93a10", use: "Focus rings. 3.9:1 on the ground, above the 3:1 minimum." },
-  { token: "--glow", value: "#82aaff", use: "eterCore blue, for glows and rings only: 2.3:1 on white, never text on light." },
+  { token: "--background", light: "#ececf1", dark: "#0e0e11", use: "The ground behind every surface." },
+  { token: "--card", light: "#ffffff", dark: "#1b1b20", use: "Surfaces: messages, cards, the composer." },
+  { token: "--foreground", light: "#111113", dark: "#f4f4f7", use: "Text and primary buttons. 15.6:1." },
+  { token: "--muted-foreground", light: "#5c5c67", dark: "#a5a5b1", use: "Secondary text. 5.6:1." },
+  { token: "--border", light: "#dcdce3", dark: "#33333b", use: "Dividers and inputs." },
+  { token: "--ring", light: "#d93a10", dark: "#ff6b42", use: "Focus rings. 3.9:1, above the 3:1 minimum." },
+  { token: "--brand", light: "#ff4a1c", dark: "#ff4a1c", use: "The accent. Always with dark text: 5.6:1. White on it fails (3.4:1)." },
+  { token: "--glow", light: "#82aaff", dark: "#82aaff", use: "eterCore blue, for glows and rings only: 2.3:1 on white, never text on light." },
 ];
 
 // Full class names, so Tailwind can find them in this file.
@@ -24,9 +28,14 @@ export default function Theming() {
     <>
       <p>
         eter-ui uses the standard shadcn CSS variables, plus <code>--brand</code> and{" "}
-        <code>--brand-foreground</code>. Change them in your global CSS and every component follows.
-        Contrast ratios are checked against WCAG AA.
+        <code>--brand-foreground</code>. Change them in your global CSS and every component follows, in
+        light and in dark. Contrast ratios are checked against WCAG AA.
       </p>
+      <p>
+        Components take the colors your project already has. If you want them to look like this site, install
+        the theme too. It replaces your colors, radius and shadows:
+      </p>
+      <CodeBlock code={`npx shadcn@latest add ${site.url}/r/theme.json`} />
 
       <h2 id="colors">Colors</h2>
       <table>
@@ -41,14 +50,17 @@ export default function Theming() {
             <tr key={color.token}>
               <th scope="row" className="font-mono text-[13px] font-normal whitespace-nowrap">
                 {color.token}
-                <span className="mt-1 flex items-center gap-2 text-muted-foreground">
-                  <span
-                    aria-hidden
-                    className="size-4 shrink-0 rounded-full ring-1 ring-border"
-                    style={{ background: color.value }}
-                  />
-                  {color.value}
-                </span>
+                {[color.light, color.dark].map((value, index) => (
+                  <span key={index} className="mt-1 flex items-center gap-2 text-muted-foreground">
+                    <span
+                      aria-hidden
+                      className="size-4 shrink-0 rounded-full ring-1 ring-border"
+                      style={{ background: value }}
+                    />
+                    {value}
+                    <span className="sr-only">{index === 0 ? " in light" : " in dark"}</span>
+                  </span>
+                ))}
               </th>
               <td>{color.use}</td>
             </tr>
@@ -82,7 +94,7 @@ export default function Theming() {
         </tbody>
       </table>
       <p>
-        Notched surfaces use <code>--notch-shadow</code>, cast by two boxes hidden behind the shape, one
+        Notched surfaces use <code>--shadow-notch</code>, cast by two boxes hidden behind the shape, one
         on each side of the notch. A <code>drop-shadow()</code> filter would follow the outline too, but
         the browser recalculates it on every frame of anything that moves on the card.
       </p>

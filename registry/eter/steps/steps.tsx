@@ -7,7 +7,20 @@ import { cn } from "@/lib/utils";
 import { reveal, springs } from "@/registry/eter/springs/springs";
 
 export type StepStatus = "done" | "active" | "pending";
-export type Step = { label: string; detail?: string; status: StepStatus };
+export type Step = {
+  /** What the step does. Each one has to be different. */
+  label: string;
+  /** A second line, smaller. */
+  detail?: string;
+  /** A step that goes from "active" to "done" sends its drop to the next one. */
+  status: StepStatus;
+};
+
+export type StepsProps = {
+  /** The steps, in order. */
+  steps: Step[];
+  className?: string;
+};
 
 const TRAVEL = 0.9; // seconds the drop takes to run down to the next step
 const LANDING = TRAVEL * 0.6; // by then the reveal curve has covered 94% of the way
@@ -19,7 +32,7 @@ const STATUS_TEXT: Record<StepStatus, string> = { done: "done", active: "in prog
  * eterCore's logo. When a step completes, its node spills and a drop runs down
  * the line to the next step, filling it with orange on the way.
  */
-export function Steps({ steps, className }: { steps: Step[]; className?: string }) {
+export function Steps({ steps, className }: StepsProps) {
   return (
     <ol role="list" className={cn("m-0 flex list-none flex-col p-0", className)}>
       {steps.map((step, index) => (

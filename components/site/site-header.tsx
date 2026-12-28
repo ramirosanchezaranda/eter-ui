@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { site } from "@/lib/site";
 import { LogoMark } from "./logo";
+import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
   return (
@@ -15,6 +16,9 @@ export function SiteHeader() {
           <Link href="/docs/introduction" className="rounded-full px-3 py-2 transition-colors hover:bg-card">
             Docs
           </Link>
+          <Link href="/demo" className="rounded-full px-3 py-2 transition-colors hover:bg-card">
+            Demo
+          </Link>
           <a
             href={site.repo}
             className="flex items-center gap-1 rounded-full px-3 py-2 transition-colors hover:bg-card"
@@ -22,6 +26,7 @@ export function SiteHeader() {
             GitHub
             <ArrowUpRight aria-hidden className="size-3.5" />
           </a>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { Check, TriangleAlert } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { LiveDrop } from "@/registry/eter/live-drop/live-drop";
 import { SilverShimmer } from "@/registry/eter/silver-shimmer/silver-shimmer";
@@ -11,6 +11,7 @@ import { reveal, springs } from "@/registry/eter/springs/springs";
 export type ToolCallStatus = "running" | "done" | "error";
 
 export type ToolCallProps = {
+  /** A pill while it's "running", a card when it's "done", and a shake if there's an "error". */
   status: ToolCallStatus;
   /** What the tool is doing, e.g. "Searching the web". */
   label: string;
@@ -30,6 +31,8 @@ export type ToolCallProps = {
 export function ToolCall({ status, label, summary, error, children, className }: ToolCallProps) {
   const reduce = useReducedMotion() ?? false;
   const card = status === "done" && Boolean(children);
+  // A call that was already done when it mounted, like in a saved chat, has nothing to uncover.
+  const [sawItRun] = useState(status === "running");
   // A failure with an explanation needs two lines: card corners, not a pill.
   const rounded = card || (status === "error" && Boolean(error)) ? 20 : 999;
   const announcement =
@@ -55,9 +58,9 @@ export function ToolCall({ status, label, summary, error, children, className }:
       className={cn(
         "isolate flex flex-col overflow-hidden shadow-sm",
         card ? "w-full bg-card" : "w-fit",
-        // The red text is the destructive token darkened to 75%: 5.5:1 on its tinted background.
+        // The red moves towards the text color, dark or light, to read on its own tint: 5.5:1 or more.
         status === "error"
-          ? "bg-destructive/10 text-[color-mix(in_oklab,var(--destructive)_75%,black)]"
+          ? "bg-destructive/10 text-[color-mix(in_oklab,var(--destructive)_75%,var(--foreground))]"
           : "bg-card",
         className,
       )}
@@ -85,16 +88,16 @@ export function ToolCall({ status, label, summary, error, children, className }:
         <div className="relative border-t border-border px-3.5 py-3">
           {children}
           {/* eterCore's reveal: a cover that shrinks away to the right. */}
-          {reduce ? null : (
+          {sawItRun ? (
             <motion.span
               aria-hidden
               className="absolute inset-0 bg-card"
               style={{ transformOrigin: "100% 50%" }}
               initial={{ scaleX: 1 }}
               animate={{ scaleX: 0 }}
-              transition={{ ...reveal, delay: 0.15 }}
+              transition={reduce ? { duration: 0 } : { ...reveal, delay: 0.15 }}
             />
-          )}
+          ) : null}
         </div>
       ) : null}
 
